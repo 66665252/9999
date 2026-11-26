@@ -372,8 +372,7 @@
       z-index: 10;
       text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
       line-height: 1.1;
-      outline: none;
-      cursor: text;
+      user-select: none;
       transition: color 0.4s ease, font-size 0.3s ease;
       white-space: nowrap;
     }
@@ -550,7 +549,7 @@
       gap: 6px;
     }
 
-    /* 📜 中獎名單（緊湊化 80/20 比例 + 回溯淡出上補動畫） 📜 */
+    /* 📜 中獎名單（維持固定清晰尺寸、紅金屬色滾動條、自動與手動滾動 + 回溯淡出上補動畫） 📜 */
     .sub-display {
       flex: 1;
       height: 100%;
@@ -577,41 +576,64 @@
     }
     .history-list {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding-right: 3px;
+      gap: 8px;
+      padding-right: 5px;
       position: relative;
       z-index: 3;
+      scrollbar-width: thin;
+      scrollbar-color: #a81426 rgba(42, 2, 7, 0.88);
     }
-    .history-list::-webkit-scrollbar { width: 4px; }
-    .history-list::-webkit-scrollbar-track { background: rgba(40, 2, 6, 0.7); border-radius: 4px; }
-    .history-list::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #fbe39d, #9e7322); border-radius: 4px; }
+    .history-list::-webkit-scrollbar {
+      width: 7px;
+    }
+    .history-list::-webkit-scrollbar-track {
+      background: linear-gradient(180deg, rgba(48, 3, 9, 0.92) 0%, rgba(28, 1, 5, 0.96) 100%);
+      border-radius: 6px;
+      border: 1px solid rgba(223, 183, 108, 0.28);
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.85);
+    }
+    .history-list::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #cf2237 0%, #941122 48%, #5e0611 85%, #a81528 100%);
+      border-radius: 6px;
+      border: 1px solid rgba(251, 227, 157, 0.55);
+      box-shadow: inset 0 1px 2px rgba(255, 190, 190, 0.35), 0 0 6px rgba(168, 18, 34, 0.65);
+    }
+    .history-list::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #e62b42 0%, #b01529 50%, #730816 100%);
+      border-color: #fbe39d;
+    }
 
     .history-item {
+      flex-shrink: 0;
+      min-height: 62px;
       background: linear-gradient(135deg, rgba(140, 16, 30, 0.55) 0%, rgba(58, 4, 10, 0.85) 100%);
       border: 1px solid rgba(251, 227, 157, 0.4);
       border-left: 3.5px solid var(--gold-bright);
-      padding: clamp(6px, 0.85vh, 10px) 8px;
+      padding: clamp(7px, 0.95vh, 11px) 9px;
       border-radius: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
       animation: fadeInHistory 0.35s ease forwards;
-      max-height: 90px;
+      max-height: 140px;
       overflow: hidden;
-      transition: opacity 0.38s ease, transform 0.38s ease, max-height 0.38s ease, margin 0.38s ease, padding 0.38s ease, border-width 0.38s ease;
+      transition: opacity 0.38s ease, transform 0.38s ease, max-height 0.38s ease, min-height 0.38s ease, margin 0.38s ease, padding 0.38s ease, border-width 0.38s ease;
     }
     .history-item.fade-out-remove {
       opacity: 0 !important;
       transform: translateX(35px) scale(0.92) !important;
+      min-height: 0 !important;
       max-height: 0 !important;
       padding-top: 0 !important;
       padding-bottom: 0 !important;
-      margin-top: -7px !important;
+      margin-top: -8px !important;
       margin-bottom: 0 !important;
       border-width: 0 !important;
       pointer-events: none;
@@ -620,9 +642,11 @@
       from { opacity: 0; transform: translateY(-8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .history-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-    .history-prize { font-size: clamp(0.76rem, 0.86vw, 0.98rem); color: var(--gold-bright); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .history-num { font-size: clamp(1.1rem, 1.3vw, 1.5rem); font-weight: 900; letter-spacing: 1.5px; font-family: var(--font-number); color: var(--color-number); }
+    .history-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .history-prize { font-size: clamp(0.82rem, 0.92vw, 1.02rem); color: var(--gold-bright); font-weight: 800; line-height: 1.25; white-space: normal; word-break: break-word; }
+    .history-winner-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+    .history-num { font-size: clamp(1.15rem, 1.35vw, 1.55rem); font-weight: 900; letter-spacing: 1.5px; font-family: var(--font-number); color: var(--color-number); line-height: 1.15; }
+    .history-name { font-size: clamp(0.86rem, 0.96vw, 1.08rem); font-weight: 800; color: #fff3d6; line-height: 1.2; white-space: nowrap; }
     .btn-delete { background: none; border: none; color: rgba(255, 230, 200, 0.45); cursor: pointer; font-size: 1.15rem; padding: 2px 3px; transition: color 0.2s; flex-shrink: 0; }
     .btn-delete:hover { color: #ffeb3b; }
 
@@ -764,19 +788,6 @@
     }
     .menu-item-btn.danger { color: #ff9999; border-color: rgba(255, 120, 120, 0.45); }
 
-    .prize-amt-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .prize-amt-item {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 0.78rem;
-      color: #fbe39d;
-    }
-
     /* 🏮 結束畫面（LOGO 放大至最大視覺比例） 🏮 */
     .container.end-mode {
       grid-template-columns: 1fr;
@@ -870,7 +881,7 @@
     </div>
     
     <div class="header-actions">
-      <!-- 🎛️ 獨立控制台（已刪除「(雙螢幕)」字樣並縮小按鈕寬度） -->
+      <!-- 🎛️ 獨立控制台 -->
       <button class="luxury-btn gold-accent" onclick="openIndependentPopupController()" title="開啟獨立控制台">
         <span>🎛️ 獨立控制台</span>
       </button>
@@ -968,41 +979,6 @@
             </div>
 
             <div class="tab-pane" id="tab-marquee">
-              <!-- 💰 六獎至頭獎 金額自訂區塊 💰 -->
-              <div class="font-item-block">
-                <div class="font-item-header"><span>💰 六獎至頭獎 金額設定 (可直接修改):</span></div>
-                <div class="prize-amt-grid">
-                  <div class="prize-amt-item">
-                    <span>六獎金額:</span>
-                    <input type="text" class="custom-text-input" id="setAmt_sixth" value="1000" oninput="updatePrizeTierAmount('sixth', this.value)">
-                  </div>
-                  <div class="prize-amt-item">
-                    <span>五獎金額:</span>
-                    <input type="text" class="custom-text-input" id="setAmt_fifth" value="2000" oninput="updatePrizeTierAmount('fifth', this.value)">
-                  </div>
-                  <div class="prize-amt-item">
-                    <span>四獎金額:</span>
-                    <input type="text" class="custom-text-input" id="setAmt_fourth" value="5000" oninput="updatePrizeTierAmount('fourth', this.value)">
-                  </div>
-                  <div class="prize-amt-item">
-                    <span>三獎金額:</span>
-                    <input type="text" class="custom-text-input" id="setAmt_third" value="10000" oninput="updatePrizeTierAmount('third', this.value)">
-                  </div>
-                  <div class="prize-amt-item">
-                    <span>二獎金額:</span>
-                    <input type="text" class="custom-text-input" id="setAmt_second" value="30000" oninput="updatePrizeTierAmount('second', this.value)">
-                  </div>
-                  <div class="prize-amt-item">
-                    <span>頭獎(一)金額:</span>
-                    <input type="text" class="custom-text-input" id="setAmt_grand1" value="80000" oninput="updatePrizeTierAmount('grand1', this.value)">
-                  </div>
-                  <div class="prize-amt-item" style="grid-column: span 2;">
-                    <span>頭獎(二 / 加開)金額:</span>
-                    <input type="text" class="custom-text-input" id="setAmt_grand2" value="20000" oninput="updatePrizeTierAmount('grand2', this.value)">
-                  </div>
-                </div>
-              </div>
-
               <div class="font-item-block">
                 <div class="font-item-header"><span>📂 匯入會員名冊 (CSV 格式):</span></div>
                 <button class="menu-item-btn" onclick="triggerMemberImport()">📁 上傳會員 CSV 檔</button>
@@ -1062,7 +1038,7 @@
 
         <div class="electric-box" id="electricBox">
           <canvas id="electricCanvas"></canvas>
-          <div class="prize-title" id="currentPrizeText" contenteditable="true" spellcheck="false" title="可直接點擊修改獎項金額" onblur="handleDirectPrizeTitleEdit()">六獎1000點</div>
+          <div class="prize-title" id="currentPrizeText">六獎1000點</div>
         </div>
         
         <div class="number-area">
@@ -1110,10 +1086,6 @@
   <script>
     /* ==========================================================
        🎵 音效引擎
-       - 除了頭獎以外，其他獎項完全移除舊轉動聲與歡呼聲，改用您提供的：
-         1. 輪盤轉動音效.m4a（根據全部數字停下的時長原音播放，停止時立即切斷）
-         2. 其他獎項中獎音效.m4a（轉動停止後立即原音播放）
-       - 頭獎與結束畫面保留原有設定
        ========================================================== */
     const audioFilesConfig = {
       spin: ["輪盤轉動音效.m4a"],
@@ -1141,7 +1113,6 @@
 
     let spinStopTimer = null;
 
-    // 保留頭獎所需的 Web Audio Context
     let spinAudioCtx = null;
     let spinAudioBuffer = null;
     let activeSpinBufferSource = null;
@@ -1177,7 +1148,6 @@
     }
 
     function initAudioSources() {
-      // 自動清除瀏覽器舊版殘留的內建音檔快取，確保不會讀到舊的轉動聲與歡呼聲
       try { indexedDB.deleteDatabase('ChanyiRaffleAudioDB'); } catch(e) {}
 
       ['spin', 'other', 'grand', 'end'].forEach(key => {
@@ -1213,7 +1183,6 @@
       };
     }
 
-    // 使用全新資料庫名稱儲存使用者手動綁定的音檔
     function openAudioDB(callback) {
       try {
         const req = indexedDB.open('ChanyiUserProvidedM4A_DB', 1);
@@ -1276,12 +1245,10 @@
       });
     }
 
-    // 1. 播放輪盤轉動音效
     function playAudioRoll(targetDurationMs = 3320, isGrandPrize = false) {
       stopAudioRoll();
       stopAllWinAudios();
 
-      // 若是頭獎：完全保留原有的頭獎播放方式
       if (isGrandPrize) {
         if (spinAudioBuffer) {
           try {
@@ -1306,13 +1273,11 @@
         }
       }
 
-      // 除了頭獎以外的其他獎項：100% 原音原速播放您提供的 (輪盤轉動音效.m4a)，不變調、不合成，並根據全部數字停下的時長(targetDurationMs)播放
       try {
         const player = audioPlayers.spin;
         player.playbackRate = 1.0;
         player.volume = 1.0;
         player.currentTime = 0;
-        // 若您的音檔長度短於全部數字停下的時長，自動延續至全部數字停下為止；若長於停下時長，則在全部數字停下時精準停止
         player.loop = true;
         player.play().catch(() => {});
 
@@ -1339,7 +1304,6 @@
       } catch(e) {}
     }
 
-    // 2. 播放其他獎項中獎音效（轉動停止後，100% 原音播放您提供的 其他獎項中獎音效.m4a）
     function playAudioOtherWin() {
       try {
         const player = audioPlayers.other;
@@ -1358,7 +1322,6 @@
       } catch(e) {}
     }
 
-    // 3. 播放頭獎中獎音效（頭獎停下後持續重複播放，直到解除定格或切換結束畫面）
     function playAudioGrand() {
       try {
         audioPlayers.grand.volume = 1.0;
@@ -1375,7 +1338,6 @@
       } catch(e) {}
     }
 
-    // 4. 播放結束畫面音效（切換至結束畫面時只播放一次）
     function playAudioEnd() {
       try {
         audioPlayers.end.volume = 1.0;
@@ -1398,144 +1360,6 @@
     }
 
     /* ==========================================================
-       💰 六獎至頭獎 動態金額管理系統
-       ========================================================== */
-    const prizeTierDefinitions = {
-      sixth:  { baseName: '六獎', defaultAmt: '1000',  themeKey: '六獎1000點' },
-      fifth:  { baseName: '五獎', defaultAmt: '2000',  themeKey: '五獎2000點' },
-      fourth: { baseName: '四獎', defaultAmt: '5000',  themeKey: '四獎5000點' },
-      third:  { baseName: '三獎', defaultAmt: '10000', themeKey: '三獎10000點' },
-      second: { baseName: '二獎', defaultAmt: '30000', themeKey: '二獎30000點' },
-      grand1: { baseName: '頭獎', defaultAmt: '80000', themeKey: '頭獎80000點' },
-      grand2: { baseName: '頭獎', defaultAmt: '20000', themeKey: '頭獎20000點' }
-    };
-
-    let prizeTierAmounts = {
-      sixth: '1000',
-      fifth: '2000',
-      fourth: '5000',
-      third: '10000',
-      second: '30000',
-      grand1: '80000',
-      grand2: '20000'
-    };
-
-    let currentActiveTierKey = 'sixth';
-
-    function formatPrizeDisplayTitle(baseName, rawAmt) {
-      const clean = String(rawAmt ?? '').trim();
-      if (!clean) return baseName;
-      // 若純數字則自動加上「點」，若有自訂單位(如「元」、「點」)則直接顯示
-      if (/^\d+$/.test(clean)) {
-        return `${baseName}${clean}點`;
-      }
-      return `${baseName}${clean}`;
-    }
-
-    function formatAmountWithUnit(rawAmt) {
-      const clean = String(rawAmt ?? '').trim();
-      if (!clean) return '0點';
-      if (/^\d+$/.test(clean)) return `${clean}點`;
-      return clean;
-    }
-
-    function extractPureNumber(rawAmt) {
-      const num = parseInt(String(rawAmt ?? '0').replace(/[^0-9]/g, ''), 10);
-      return isNaN(num) ? 0 : num;
-    }
-
-    function getTierFullTitle(tierKey) {
-      const def = prizeTierDefinitions[tierKey];
-      if (!def) return '六獎1000點';
-      return formatPrizeDisplayTitle(def.baseName, prizeTierAmounts[tierKey]);
-    }
-
-    function getTierAmount(tierKey) {
-      return prizeTierAmounts[tierKey] !== undefined ? prizeTierAmounts[tierKey] : '';
-    }
-
-    function getAllPrizeTierConfig() {
-      const result = {};
-      Object.keys(prizeTierDefinitions).forEach(k => {
-        result[k] = {
-          baseName: prizeTierDefinitions[k].baseName,
-          amount: prizeTierAmounts[k],
-          fullTitle: getTierFullTitle(k),
-          displayAmt: formatAmountWithUnit(prizeTierAmounts[k])
-        };
-      });
-      return result;
-    }
-
-    function initPrizeTierAmounts() {
-      const saved = safeGetStorage('raffle_custom_prize_amounts');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          Object.keys(prizeTierDefinitions).forEach(k => {
-            if (parsed[k] !== undefined && String(parsed[k]).trim() !== '') {
-              prizeTierAmounts[k] = String(parsed[k]).trim();
-            }
-          });
-        } catch(e) {}
-      }
-      syncPrizeAmountSettingsInputs();
-      // 同步初始主畫面六獎標題與金額
-      const pTitleElem = document.getElementById('currentPrizeText');
-      if (pTitleElem) {
-        pTitleElem.innerText = getTierFullTitle(currentActiveTierKey);
-      }
-      currentPrizeTheme.amount = prizeTierAmounts[currentActiveTierKey];
-    }
-
-    function syncPrizeAmountSettingsInputs() {
-      Object.keys(prizeTierDefinitions).forEach(k => {
-        const el = document.getElementById('setAmt_' + k);
-        if (el && document.activeElement !== el) {
-          el.value = prizeTierAmounts[k];
-        }
-      });
-    }
-
-    function updatePrizeTierAmount(tierKey, newAmtVal, updateMainIfActive = true) {
-      if (!prizeTierDefinitions[tierKey]) return;
-      const trimmed = String(newAmtVal ?? '').trim();
-      prizeTierAmounts[tierKey] = trimmed;
-      safeSetStorage('raffle_custom_prize_amounts', JSON.stringify(prizeTierAmounts));
-      syncPrizeAmountSettingsInputs();
-
-      if (updateMainIfActive && currentActiveTierKey === tierKey && !isGrandPrizePaused && !isDrawingInProgress) {
-        const newTitle = getTierFullTitle(tierKey);
-        applyPrizeChangeFromRemote(newTitle, trimmed, tierKey);
-      }
-    }
-
-    function handleDirectPrizeTitleEdit() {
-      const pTitleElem = document.getElementById('currentPrizeText');
-      if (!pTitleElem) return;
-      const rawText = pTitleElem.innerText.trim() || getTierFullTitle(currentActiveTierKey);
-      pTitleElem.innerText = rawText;
-
-      // 若目前對應六獎～頭獎，嘗試從標題解析金額並同步儲存
-      if (currentActiveTierKey && prizeTierDefinitions[currentActiveTierKey]) {
-        const base = prizeTierDefinitions[currentActiveTierKey].baseName;
-        if (rawText.startsWith(base)) {
-          let rest = rawText.slice(base.length).trim();
-          if (rest.endsWith('點')) {
-            const numPart = rest.slice(0, -1).trim();
-            if (/^\d+$/.test(numPart)) rest = numPart;
-          }
-          if (rest) {
-            prizeTierAmounts[currentActiveTierKey] = rest;
-            safeSetStorage('raffle_custom_prize_amounts', JSON.stringify(prizeTierAmounts));
-            syncPrizeAmountSettingsInputs();
-          }
-        }
-      }
-      applyPrizeChangeFromRemote(rawText, prizeTierAmounts[currentActiveTierKey] || '', currentActiveTierKey);
-    }
-
-    /* ==========================================================
        📡 跨視窗廣播通訊 ＆ 即時監控狀態同步
        ========================================================== */
     const raffleChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('chanyi_raffle_bus') : null;
@@ -1546,7 +1370,6 @@
     let latestMaskedWinnerName = '';
     let latestDrawnNumber = '';
 
-    // 控制台監控畫面輪盤專用狀態：待機時靜態顯示開獎號碼，僅在開獎轉動時跳動
     let currentTargetDigits = ['0', '0', '0', '0'];
     let monitorDigitSettled = [true, true, true, true];
 
@@ -1578,12 +1401,12 @@
       switch (msg.type) {
         case 'TRIGGER_DRAW':
           if (msg.data) {
-            triggerDrawFromData(msg.data.prize, msg.data.number, msg.data.serial, msg.data.amount, msg.data.tierKey);
+            triggerDrawFromData(msg.data.prize, msg.data.number, msg.data.serial, msg.data.amount);
           }
           break;
         case 'UPDATE_PRIZE_SELECTION':
           if (msg.data && msg.data.prize) {
-            applyPrizeChangeFromRemote(msg.data.prize, msg.data.amount, msg.data.tierKey);
+            applyPrizeChangeFromRemote(msg.data.prize, msg.data.amount);
           }
           break;
         case 'TOGGLE_END_SCREEN':
@@ -1605,11 +1428,9 @@
     }
 
     function getVisibleDigitsSnapshot() {
-      // 非開獎期間（待機時）：不跳動數字，直接依序顯示大螢幕上的開獎號碼位數
       if (!isDrawingInProgress) {
         return [...currentTargetDigits];
       }
-      // 發布中獎號碼開獎期間：尚未停下的位數顯示滾動數字，已停下的位數依序鎖定顯示開獎數字
       const digits = ['0', '0', '0', '0'];
       for (let i = 0; i < 4; i++) {
         if (monitorDigitSettled[i]) {
@@ -1626,9 +1447,7 @@
       const pElem = document.getElementById('currentPrizeText');
       const wElem = document.getElementById('currentWinnerText');
       return {
-        currentPrize: pElem ? pElem.innerText : getTierFullTitle('sixth'),
-        currentTierKey: currentActiveTierKey,
-        prizeTierConfig: getAllPrizeTierConfig(),
+        currentPrize: pElem ? pElem.innerText : '六獎1000點',
         prizeColor: currentPrizeTheme.textColor === 'rainbow' ? '#fbe39d' : currentPrizeTheme.textColor,
         winnerSubtitle: wElem ? wElem.innerText : '摸彩即將開獎',
         fullWinnerName: latestFullWinnerName,
@@ -1649,11 +1468,11 @@
     }
 
     /* ==========================================================
-       🎛️ 獨立控制台（含 50/50 即時監控、每個獎項可直接更改金額、回溯按鈕）
+       🎛️ 獨立控制台
        ========================================================== */
     function openIndependentPopupController() {
       const width = 1020;
-      const height = 760;
+      const height = 740;
       const left = Math.max(20, window.screenX + 40);
       const top = Math.max(20, window.screenY + 40);
 
@@ -1741,7 +1560,6 @@
       to { transform: scale(1.04); box-shadow: 0 0 12px rgba(255,235,59,0.6); }
     }
 
-    /* 50/50 左右雙欄配置：即時監控畫面 50% / 操作欄位 50% */
     .workspace-grid {
       flex: 1;
       display: grid;
@@ -1757,13 +1575,12 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
       box-shadow: 0 8px 28px rgba(0,0,0,0.75);
       min-height: 0;
       overflow-y: auto;
     }
 
-    /* 📺 左側：大螢幕即時監控畫面 📺 */
     .monitor-panel {
       justify-content: space-between;
       position: relative;
@@ -1823,7 +1640,6 @@
       font-weight: 800;
       color: #ffffff;
     }
-    /* 小螢幕專屬完整會員姓名顯示框（精簡版：僅顯示號碼與姓名） */
     .mon-full-member-box {
       width: 100%;
       min-height: 44px;
@@ -1884,7 +1700,6 @@
       color: #fcebd5;
     }
 
-    /* 右側：操作欄位 */
     .field-row { display: flex; flex-direction: column; gap: 4px; }
     label {
       font-size: 0.88rem;
@@ -1896,12 +1711,12 @@
     }
     select, input[type="text"] {
       width: 100%;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 8px;
       border: 1.5px solid rgba(251, 227, 157, 0.6);
       background: #ffffff;
       color: #1a0205;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 900;
       outline: none;
       transition: all 0.2s;
@@ -1990,7 +1805,6 @@
         <div class="mon-prize-box" id="monPrizeTitle">六獎1000點</div>
         <div class="mon-subtitle" id="monWinnerSub">摸彩即將開獎</div>
 
-        <!-- 精簡版中獎會員號碼與姓名顯示區 -->
         <div class="mon-full-member-box" id="monFullMemberBox">&nbsp;</div>
 
         <div class="mon-slots">
@@ -2016,29 +1830,20 @@
       <div class="field-row">
         <label>🎯 選擇開獎獎項：</label>
         <select id="pSelect">
-          <option value="sixth" id="opt_sixth">六獎1000點 (1000點)</option>
-          <option value="fifth" id="opt_fifth">五獎2000點 (2000點)</option>
-          <option value="fourth" id="opt_fourth">四獎5000點 (5000點)</option>
-          <option value="third" id="opt_third">三獎10000點 (10000點)</option>
-          <option value="second" id="opt_second">二獎30000點 (30000點)</option>
-          <option value="grand1" id="opt_grand1">頭獎80000點 (80000點)</option>
-          <option value="grand2" id="opt_grand2">頭獎20000點 (20000點)</option>
+          <option value="六獎1000點">六獎1000點 (1000點)</option>
+          <option value="五獎2000點">五獎2000點 (2000點)</option>
+          <option value="四獎5000點">四獎5000點 (5000點)</option>
+          <option value="三獎10000點">三獎10000點 (10000點)</option>
+          <option value="二獎30000點">二獎30000點 (30000點)</option>
+          <option value="頭獎80000點">頭獎80000點 (80000點)</option>
+          <option value="頭獎20000點">頭獎20000點 (20000點)</option>
           <option value="custom">✏️ 自訂獎項...</option>
         </select>
       </div>
 
       <div class="field-row" id="customRow" style="display: none;">
-        <label>✏️ 自訂獎項名稱：</label>
         <input type="text" id="customName" placeholder="自訂獎項名稱 (例如：特別總裁獎)">
-      </div>
-
-      <!-- 💰 每個獎項（從六獎到頭獎及自訂）皆可直接更改金額 💰 -->
-      <div class="field-row" id="prizeAmtRow">
-        <label>
-          <span>💰 該獎項金額 / 點數 (可直接修改)：</span>
-          <span style="font-size:0.75rem; opacity:0.85;">修改後即時同步大螢幕</span>
-        </label>
-        <input type="text" id="prizeAmtIn" value="1000" placeholder="直接輸入金額或點數 (例如：1000)" autocomplete="off">
+        <input type="text" id="customAmt" placeholder="自訂獎項金額 (選填)" style="margin-top: 6px;">
       </div>
 
       <div class="field-row">
@@ -2053,7 +1858,7 @@
         <input type="text" id="numIn" placeholder="輸入號碼自動顯示完整會員姓名" autocomplete="off" autofocus>
       </div>
 
-      <button class="luxury-btn gold-accent" id="btnPublish" style="height: 46px;">
+      <button class="luxury-btn gold-accent" id="btnPublish" style="height: 48px;">
         正式發布中獎號碼 [Space]
       </button>
 
@@ -2081,7 +1886,7 @@
     const pSelect = document.getElementById('pSelect');
     const customRow = document.getElementById('customRow');
     const customName = document.getElementById('customName');
-    const prizeAmtIn = document.getElementById('prizeAmtIn');
+    const customAmt = document.getElementById('customAmt');
     const serialIn = document.getElementById('serialIn');
     const numIn = document.getElementById('numIn');
     const btnPublish = document.getElementById('btnPublish');
@@ -2106,29 +1911,6 @@
     ];
 
     let isLockedByGrandPrize = false;
-    let customPrizeSavedAmt = '';
-
-    function refreshDropdownOptionsFromMain() {
-      if (!window.opener || window.opener.closed) return;
-      const cfg = window.opener.getAllPrizeTierConfig();
-      if (!cfg) return;
-      Object.keys(cfg).forEach(k => {
-        const opt = document.getElementById('opt_' + k);
-        if (opt) {
-          opt.textContent = cfg[k].fullTitle + ' (' + cfg[k].displayAmt + ')';
-        }
-      });
-    }
-
-    function loadSelectedTierAmountInput() {
-      if (!window.opener || window.opener.closed) return;
-      const tierKey = pSelect.value;
-      if (tierKey === 'custom') {
-        prizeAmtIn.value = customPrizeSavedAmt;
-      } else {
-        prizeAmtIn.value = window.opener.getTierAmount(tierKey);
-      }
-    }
 
     function lookupFullMemberName(rawNum) {
       if (!rawNum || !window.opener || window.opener.closed) return null;
@@ -2139,7 +1921,6 @@
       };
     }
 
-    // 輸入中獎編號時，在小螢幕即時監控畫面上僅精簡顯示「中獎會員號碼 姓名」
     numIn.addEventListener('input', () => {
       const val = numIn.value.trim();
       if (val) {
@@ -2156,42 +1937,21 @@
       if (isLockedByGrandPrize) return;
       const isC = pSelect.value === 'custom';
       customRow.style.display = isC ? 'flex' : 'none';
-      loadSelectedTierAmountInput();
       if (isC) customName.focus();
       syncPrizeToMain();
     });
 
-    // 當使用者直接修改金額輸入框時，即時更新該獎項金額並同步至主畫面與下拉選單
-    prizeAmtIn.addEventListener('input', () => {
-      if (isLockedByGrandPrize) return;
-      const tierKey = pSelect.value;
-      const newAmt = prizeAmtIn.value.trim();
-      if (tierKey === 'custom') {
-        customPrizeSavedAmt = newAmt;
-      } else if (window.opener && !window.opener.closed) {
-        window.opener.updatePrizeTierAmount(tierKey, newAmt, false);
-        refreshDropdownOptionsFromMain();
-      }
-      syncPrizeToMain();
-    });
-
     customName.addEventListener('input', syncPrizeToMain);
+    customAmt.addEventListener('input', syncPrizeToMain);
 
     function syncPrizeToMain() {
-      if (isLockedByGrandPrize || !window.opener || window.opener.closed) return;
-      const tierKey = pSelect.value;
-      const amt = prizeAmtIn.value.trim();
-      let prizeTitle = '';
-
-      if (tierKey === 'custom') {
-        const baseCustom = customName.value.trim() || '自訂獎項';
-        prizeTitle = amt ? window.opener.formatPrizeDisplayTitle(baseCustom, amt) : baseCustom;
-      } else {
-        window.opener.updatePrizeTierAmount(tierKey, amt, false);
-        refreshDropdownOptionsFromMain();
-        prizeTitle = window.opener.getTierFullTitle(tierKey);
+      if (isLockedByGrandPrize) return;
+      const isC = pSelect.value === 'custom';
+      const prizeTitle = isC ? (customName.value.trim() || '自訂獎項') : pSelect.value;
+      const amt = isC ? customAmt.value.trim() : '';
+      if (window.opener && !window.opener.closed) {
+        window.opener.applyPrizeChangeFromRemote(prizeTitle, amt);
       }
-      window.opener.applyPrizeChangeFromRemote(prizeTitle, amt, tierKey);
     }
 
     function doPublish() {
@@ -2204,25 +1964,13 @@
         numIn.focus();
         return;
       }
-      const tierKey = pSelect.value;
-      const amount = prizeAmtIn.value.trim();
-      let prize = '';
-
-      if (tierKey === 'custom') {
-        const baseCustom = customName.value.trim() || '幸運大獎';
-        prize = (amount && window.opener && !window.opener.closed)
-          ? window.opener.formatPrizeDisplayTitle(baseCustom, amount)
-          : baseCustom;
-      } else if (window.opener && !window.opener.closed) {
-        window.opener.updatePrizeTierAmount(tierKey, amount, false);
-        refreshDropdownOptionsFromMain();
-        prize = window.opener.getTierFullTitle(tierKey);
-      }
-
+      const isC = pSelect.value === 'custom';
+      const prize = isC ? (customName.value.trim() || '幸運大獎') : pSelect.value;
+      const amount = isC ? customAmt.value.trim() : '';
       const serial = serialIn.value.trim();
 
       if (window.opener && !window.opener.closed) {
-        window.opener.triggerDrawFromData(prize, num, serial, amount, tierKey);
+        window.opener.triggerDrawFromData(prize, num, serial, amount);
       }
 
       numIn.value = '';
@@ -2263,7 +2011,7 @@
         e.preventDefault();
         doPublish();
       } else if (e.code === 'Space') {
-        const isTyping = active && (active === serialIn || active === customName || active === prizeAmtIn);
+        const isTyping = active && (active === serialIn || active === customName || active === customAmt);
         if (!isTyping) {
           e.preventDefault();
           doPublish();
@@ -2291,40 +2039,18 @@
       }
     });
 
-    // 初始化載入主視窗設定的各獎項金額
-    if (window.opener && !window.opener.closed) {
-      refreshDropdownOptionsFromMain();
-      const initSt = window.opener.getLiveMonitorState();
-      if (initSt && initSt.currentTierKey) {
-        pSelect.value = initSt.currentTierKey;
-        customRow.style.display = (initSt.currentTierKey === 'custom') ? 'flex' : 'none';
-      }
-      loadSelectedTierAmountInput();
-    }
-
-    // 即時監控主螢幕輪詢同步 (每 60ms 更新一次小螢幕畫面)
     function updateLiveMonitor() {
       if (!window.opener || window.opener.closed) return;
       try {
         const st = window.opener.getLiveMonitorState();
         if (!st) return;
 
-        refreshDropdownOptionsFromMain();
-        // 若使用者未聚焦於金額輸入框，保持與主畫面金額設定同步
-        if (document.activeElement !== prizeAmtIn && pSelect.value !== 'custom') {
-          const latestTierAmt = window.opener.getTierAmount(pSelect.value);
-          if (prizeAmtIn.value !== latestTierAmt) {
-            prizeAmtIn.value = latestTierAmt;
-          }
-        }
-
-        // 檢查是否處於頭獎定格或開獎轉動鎖定狀態
         const lockControls = st.isGrandPrizePaused || st.isDrawingInProgress;
         isLockedByGrandPrize = lockControls;
 
         pSelect.disabled = lockControls;
         customName.disabled = lockControls;
-        prizeAmtIn.disabled = lockControls;
+        customAmt.disabled = lockControls;
         serialIn.disabled = lockControls;
         numIn.disabled = lockControls;
         btnPublish.disabled = lockControls;
@@ -2371,7 +2097,6 @@
           }
         }
 
-        // 若輸入框沒有正在輸入文字，且有最新開獎完整姓名，僅精簡顯示「中獎會員號碼 姓名」
         if (!numIn.value.trim()) {
           if (st.fullWinnerName && st.drawnNumber) {
             monFullMemberBox.innerText = st.drawnNumber + ' ' + st.fullWinnerName;
@@ -2399,49 +2124,22 @@
     }
 
     /* ==========================================================
-       連動主控指令執行器（含頭獎定格鎖定防呆 ＆ 回溯上一筆功能）
+       連動主控指令執行器
        ========================================================== */
     function getMemberFullName(padNum) {
       return memberDatabase[padNum] || ("貴賓" + padNum);
     }
 
-    // 依據獎項名稱或獎項層級自動匹配對應的視覺主題（確保更改金額後色彩、電弧與字體大小完全不變）
-    function resolvePrizeTheme(prizeTitle, tierKey = '') {
-      if (tierKey && prizeTierDefinitions[tierKey]) {
-        const tKey = prizeTierDefinitions[tierKey].themeKey;
-        if (prizeColorThemes[tKey]) return Object.assign({}, prizeColorThemes[tKey]);
-      }
-      if (prizeColorThemes[prizeTitle]) {
-        return Object.assign({}, prizeColorThemes[prizeTitle]);
-      }
-      const p = String(prizeTitle || '');
-      if (p.indexOf('六獎') !== -1) return Object.assign({}, prizeColorThemes['六獎1000點']);
-      if (p.indexOf('五獎') !== -1) return Object.assign({}, prizeColorThemes['五獎2000點']);
-      if (p.indexOf('四獎') !== -1) return Object.assign({}, prizeColorThemes['四獎5000點']);
-      if (p.indexOf('三獎') !== -1 || p.indexOf('叁獎') !== -1) return Object.assign({}, prizeColorThemes['三獎10000點']);
-      if (p.indexOf('二獎') !== -1 || p.indexOf('貳獎') !== -1) return Object.assign({}, prizeColorThemes['二獎30000點']);
-      if (p.indexOf('頭獎') !== -1) return Object.assign({}, prizeColorThemes['頭獎80000點']);
-      return Object.assign({}, prizeColorThemes['default']);
-    }
-
-    function applyPrizeChangeFromRemote(prizeTitle, customAmt = '', tierKey = '') {
-      // 在解除頭獎定格繼續轉動之前，不能更改獎項
+    function applyPrizeChangeFromRemote(prizeTitle, customAmt = '') {
       if (isGrandPrizePaused || isDrawingInProgress) {
         return;
       }
-      if (tierKey) {
-        currentActiveTierKey = tierKey;
-      }
       const pTitleElem = document.getElementById('currentPrizeText');
-      if (pTitleElem && document.activeElement !== pTitleElem) {
+      if (pTitleElem) {
         pTitleElem.innerText = prizeTitle;
       }
-      currentPrizeTheme = resolvePrizeTheme(prizeTitle, currentActiveTierKey);
-      if (customAmt !== undefined && customAmt !== '') {
-        currentPrizeTheme.amount = customAmt;
-      } else if (currentActiveTierKey && prizeTierAmounts[currentActiveTierKey]) {
-        currentPrizeTheme.amount = prizeTierAmounts[currentActiveTierKey];
-      }
+      currentPrizeTheme = prizeColorThemes[prizeTitle] || prizeColorThemes['default'];
+      if (customAmt) currentPrizeTheme.amount = customAmt;
 
       if (currentPrizeTheme.textColor === 'rainbow') {
         pTitleElem.classList.add('rainbow-text');
@@ -2457,8 +2155,7 @@
       setTimeout(resizeElectricCanvas, 80);
     }
 
-    function triggerDrawFromData(prize, num, serial = '', amount = '', tierKey = '') {
-      // 在解除頭獎定格繼續轉動之前，不能發布其他中獎號碼
+    function triggerDrawFromData(prize, num, serial = '', amount = '') {
       if (isGrandPrizePaused || isDrawingInProgress) {
         return;
       }
@@ -2475,12 +2172,11 @@
 
       if (isEndMode) toggleEndScreen();
 
-      applyPrizeChangeFromRemote(prize, amount, tierKey);
+      applyPrizeChangeFromRemote(prize, amount);
 
-      const isGrandPrize = (prize.indexOf('頭獎') !== -1 || tierKey === 'grand1' || tierKey === 'grand2');
+      const isGrandPrize = (prize.indexOf('頭獎') !== -1);
       const winnerEl = document.getElementById('currentWinnerText');
       if (winnerEl) {
-        // 已刪除輪盤上方文字前的骰子圖示
         winnerEl.innerText = isGrandPrize ? '🔥 頭獎震撼誕生！全場屏息以待...' : '摸彩開獎中，得主即將揭曉...';
         if (isGrandPrize) {
           winnerEl.classList.add('tension-pulse');
@@ -2494,7 +2190,6 @@
       const rec = { 
         id: Date.now(), 
         prize, 
-        tierKey: tierKey || currentActiveTierKey || '',
         amount: cleanAmt, 
         serial, 
         number: padNum, 
@@ -2505,17 +2200,14 @@
       lockSlotGradually(padNum, isGrandPrize, rec);
     }
 
-    // ⏪ 回溯上一位得獎者：自動刪除上一筆中獎資訊、淡出動畫移除並往上補齊、同步從匯出資料中移除
     function rollbackLastWinner() {
       if (isDrawingInProgress) return;
       const h = getHistory();
       if (!h || h.length === 0) return;
 
-      // 移除最新一筆（陣列第 0 筆）並立即寫回儲存空間，確保匯出 Excel 時同步排除
       h.shift();
       safeSetStorage('raffle_history_data', JSON.stringify(h));
 
-      // 若處於頭獎定格或播放中獎音效中，一併停止音效並解除定格
       stopAllWinAudios();
       stopAudioRoll();
       if (isGrandPrizePaused) {
@@ -2525,7 +2217,6 @@
         resumeSlotIdle();
       }
 
-      // 更新目前監控與畫面得獎者狀態為上一筆（若無則清空）
       if (h.length > 0) {
         const prev = h[0];
         latestFullWinnerName = prev.fullWinner || '';
@@ -2551,7 +2242,6 @@
         }
       }
 
-      // 對中獎名單第一筆執行平滑淡出與高度收合動畫，讓下方項目自動往上補齊
       const list = document.getElementById('historyList');
       const firstItem = list ? list.querySelector('.history-item') : null;
       if (firstItem) {
@@ -2568,7 +2258,7 @@
       if (!isGrandPrizePaused) return;
       isGrandPrizePaused = false;
       isDrawingInProgress = false;
-      stopAudioGrand(); // 解除頭獎定格立即結束播放頭獎音樂
+      stopAudioGrand();
       const badge = document.getElementById('grandPauseBadge');
       if (badge) badge.classList.remove('active');
       const winnerEl = document.getElementById('currentWinnerText');
@@ -2802,7 +2492,6 @@
       { name: "俐落幾何字體 (Rajdhani)", value: "'Rajdhani', sans-serif" }
     ];
 
-    /* 獎項標題從六獎到頭獎依比例等比放大 */
     const prizeColorThemes = {
       '六獎1000點': { type: 'solid', plasma: '#00f3ff', corona: '#0055ff', boxBg: 'rgba(18, 22, 48, 0.92)', boxBorder: 'rgba(0, 243, 255, 0.65)', boxGlow: 'rgba(0, 243, 255, 0.4)', textColor: '#00f3ff', fontSize: 'clamp(2.7rem, 3.8vw, 5.2rem)', confettiRounds: 1, amount: '1000' },
       '五獎2000點': { type: 'solid', plasma: '#00ff66', corona: '#008822', boxBg: 'rgba(10, 38, 20, 0.92)', boxBorder: 'rgba(0, 255, 102, 0.65)', boxGlow: 'rgba(0, 255, 102, 0.4)', textColor: '#20ff78', fontSize: 'clamp(2.95rem, 4.1vw, 5.55rem)', confettiRounds: 2, amount: '2000' },
@@ -2814,7 +2503,7 @@
       'default': { type: 'solid', plasma: '#dfb76c', corona: '#ff8800', boxBg: 'rgba(48, 16, 10, 0.92)', boxBorder: 'rgba(223, 183, 108, 0.65)', boxGlow: 'rgba(223, 183, 108, 0.4)', textColor: '#dfb76c', fontSize: 'clamp(3.1rem, 4.2vw, 5.6rem)', confettiRounds: 2, amount: '0' }
     };
 
-    let currentPrizeTheme = Object.assign({}, prizeColorThemes['六獎1000點']);
+    let currentPrizeTheme = prizeColorThemes['六獎1000點'];
     let isEndMode = false;
 
     const memoryStorage = {};
@@ -2826,7 +2515,6 @@
       try {
         initAudioSources();
         initMemberDatabase();
-        initPrizeTierAmounts();
         loadAndProcessOriginalLogo();
         initFontSelects();
         initElectricCanvas();
@@ -2930,8 +2618,8 @@
         const badge = document.getElementById('grandPauseBadge');
         if (badge) badge.classList.remove('active');
         stopAudioRoll();
-        stopAllWinAudios(); // 切換到結束畫面時停止頭獎與其他中獎音樂
-        playAudioEnd();     // 播放結束畫面音效（只播放一次，結束後停格）
+        stopAllWinAudios();
+        playAudioEnd();
         triggerTieredCelebration(4);
       } else {
         container.classList.remove('end-mode');
@@ -3044,7 +2732,6 @@
         }
       });
 
-      // 初始化獎項標題大小
       document.documentElement.style.setProperty('--prize-font-size', currentPrizeTheme.fontSize);
     }
 
@@ -3167,7 +2854,6 @@
       digitLockedStatus = [false, false, false, false];
       currentSpeeds = [42, 45, 48, 52];
 
-      // 依獎項計算從發布到四位數字全數停下的總時長，播放輪盤轉動音效
       const totalSpinMs = isGrandPrize ? (1200 + 7600 + 320) : (500 + 2500 + 320);
       playAudioRoll(totalSpinMs, isGrandPrize);
 
@@ -3184,7 +2870,6 @@
         smoothDecelerateDigit(2, d2, 6, 5200, false);
         await smoothDecelerateDigit(3, d3, 9, 7600, true);
 
-        // 號碼完全停下：停止輪盤轉動音效，接續播放「頭獎中獎音效」（持續重複播放）
         stopAudioRoll();
         playAudioGrand();
 
@@ -3206,7 +2891,6 @@
         smoothDecelerateDigit(2, d2, 3, 2000, false);
         await smoothDecelerateDigit(3, d3, 4, 2500, true);
 
-        // 號碼完全停下：停止 (輪盤轉動音效.m4a)，接續播放您提供的 (其他獎項中獎音效.m4a)
         stopAudioRoll();
         playAudioOtherWin();
 
@@ -3261,9 +2945,118 @@
       }
     }
 
+    /* ==========================================================
+       📜 中獎名單自動向下滾動 ＋ 手動滾動控制引擎
+       ========================================================== */
+    let historyAutoScrollInited = false;
+    let historyScrollPos = 0;
+    let historyIsHovering = false;
+    let historyIsDragging = false;
+    let historyManualPauseUntil = 0;
+    let historyEdgePauseUntil = 0;
+    let historyAtBottom = false;
+    let historyLastFrameTime = 0;
+
+    function initHistoryAutoScroll() {
+      if (historyAutoScrollInited) return;
+      const list = document.getElementById('historyList');
+      if (!list) return;
+      historyAutoScrollInited = true;
+
+      const syncFromDom = () => {
+        historyScrollPos = list.scrollTop;
+      };
+
+      list.addEventListener('mouseenter', () => {
+        historyIsHovering = true;
+        syncFromDom();
+      });
+      list.addEventListener('mouseleave', () => {
+        historyIsHovering = false;
+        syncFromDom();
+        historyManualPauseUntil = Date.now() + 1200;
+      });
+      list.addEventListener('wheel', () => {
+        historyManualPauseUntil = Date.now() + 3000;
+        syncFromDom();
+      }, { passive: true });
+      list.addEventListener('pointerdown', () => {
+        historyIsDragging = true;
+        historyManualPauseUntil = Date.now() + 3000;
+        syncFromDom();
+      });
+      window.addEventListener('pointerup', () => {
+        if (historyIsDragging) {
+          historyIsDragging = false;
+          historyManualPauseUntil = Date.now() + 2500;
+          syncFromDom();
+        }
+      });
+      list.addEventListener('touchstart', () => {
+        historyIsDragging = true;
+        historyManualPauseUntil = Date.now() + 3000;
+        syncFromDom();
+      }, { passive: true });
+      list.addEventListener('touchend', () => {
+        historyIsDragging = false;
+        historyManualPauseUntil = Date.now() + 2500;
+        syncFromDom();
+      }, { passive: true });
+      list.addEventListener('scroll', () => {
+        if (historyIsHovering || historyIsDragging || Date.now() < historyManualPauseUntil) {
+          syncFromDom();
+        }
+      }, { passive: true });
+
+      function stepAutoScroll(timestamp) {
+        if (!historyLastFrameTime) historyLastFrameTime = timestamp;
+        const dt = Math.min(timestamp - historyLastFrameTime, 100);
+        historyLastFrameTime = timestamp;
+
+        const now = Date.now();
+        const maxScroll = list.scrollHeight - list.clientHeight;
+
+        if (!isEndMode && maxScroll > 2 && !historyIsHovering && !historyIsDragging && now >= historyManualPauseUntil) {
+          if (now >= historyEdgePauseUntil) {
+            if (historyAtBottom) {
+              historyScrollPos = 0;
+              list.scrollTop = 0;
+              historyAtBottom = false;
+              historyEdgePauseUntil = now + 2000;
+            } else {
+              historyScrollPos += (28 * dt) / 1000;
+              if (historyScrollPos >= maxScroll) {
+                historyScrollPos = maxScroll;
+                list.scrollTop = maxScroll;
+                historyAtBottom = true;
+                historyEdgePauseUntil = now + 2000;
+              } else {
+                list.scrollTop = historyScrollPos;
+              }
+            }
+          }
+        } else {
+          historyScrollPos = list.scrollTop;
+        }
+
+        requestAnimationFrame(stepAutoScroll);
+      }
+
+      requestAnimationFrame(stepAutoScroll);
+    }
+
+    function resetHistoryAutoScroll() {
+      const list = document.getElementById('historyList');
+      if (list) list.scrollTop = 0;
+      historyScrollPos = 0;
+      historyAtBottom = false;
+      historyEdgePauseUntil = Date.now() + 2200;
+    }
+
     function renderHistory() {
       const list = document.getElementById('historyList');
       if (!list) return;
+      initHistoryAutoScroll();
       const h = getHistory();
       list.innerHTML = h.length === 0 ? '<div style="text-align:center; opacity:0.45; padding:24px 8px; font-size:0.88rem;">尚無中獎紀錄</div>' : '';
       h.forEach(item => {
@@ -3272,13 +3065,17 @@
         div.setAttribute('data-id', item.id);
         div.innerHTML = `
           <div class="history-info">
-            <span class="history-prize">${escapeHtml(item.prize)} (${escapeHtml(item.maskedWinner)})</span>
-            <span class="history-num">${escapeHtml(item.number)}</span>
+            <span class="history-prize">${escapeHtml(item.prize)}</span>
+            <div class="history-winner-row">
+              <span class="history-num">${escapeHtml(item.number)}</span>
+              <span class="history-name">${escapeHtml(item.maskedWinner)}</span>
+            </div>
           </div>
           <button class="btn-delete" onclick="deleteItem(${item.id})">&times;</button>
         `;
         list.appendChild(div);
       });
+      resetHistoryAutoScroll();
     }
 
     function deleteItem(id) {
@@ -3333,16 +3130,14 @@
     }
 
     /* ==========================================================
-       📊 Excel 雙工作表匯出引擎（自動套用您自訂的各獎項金額）
-       - 第一頁：千弈娛樂城 大摸彩登記表（1~28、重複表頭、29~58、加開1~2頭獎）
-       - 第二頁：獎項/點數/會編（指定色票 + 依中獎會編統計、頭獎至六獎排序 + 個別會員總計列）
+       📊 Excel 雙工作表匯出引擎
+       - 第一工作頁「大摸彩登記表」：100% 鎖定《領取表1.xls》原始欄寬 (38.25 / 67.5 / 84) 與列高 (27.95 / 27 / 26.1)，搭配 FitWidth=1 / FitHeight=2 與第 31 列分頁符，確保 9 欄與 2 頁不超出列印範圍
+       - 第二工作頁「點數發放彙總表」：維持原樣
        ========================================================== */
     function exportExcelWithSheets() {
       const h = getHistory();
-      // 按開獎先後順序排列（方便依序填入對應獎項格位）
       const chronological = [...h].reverse();
 
-      // 分類已開出獎項池
       const pools = {
         grand80k: [],
         second30k: [],
@@ -3355,86 +3150,121 @@
 
       chronological.forEach(item => {
         const p = item.prize || '';
-        const tKey = item.tierKey || '';
         const amt = String(item.amount || '');
-
-        if (tKey === 'grand2' || (p.indexOf('頭獎') !== -1 && (p.indexOf(prizeTierAmounts.grand2) !== -1 || amt === prizeTierAmounts.grand2) && pools.grand80k.length >= 1)) {
+        if (p.indexOf('頭獎') !== -1 && (p.indexOf('20000') !== -1 || amt === '20000')) {
           pools.grand20k.push(item);
-        } else if (tKey === 'grand1' || p.indexOf('頭獎') !== -1) {
-          if (pools.grand80k.length < 1 && tKey !== 'grand2') pools.grand80k.push(item);
+        } else if (p.indexOf('頭獎') !== -1) {
+          if (pools.grand80k.length < 1) pools.grand80k.push(item);
           else pools.grand20k.push(item);
-        } else if (tKey === 'second' || p.indexOf('二獎') !== -1 || p.indexOf('貳獎') !== -1) {
+        } else if (p.indexOf('二獎') !== -1 || p.indexOf('貳獎') !== -1) {
           pools.second30k.push(item);
-        } else if (tKey === 'third' || p.indexOf('三獎') !== -1 || p.indexOf('叁獎') !== -1) {
+        } else if (p.indexOf('三獎') !== -1 || p.indexOf('叁獎') !== -1) {
           pools.third10k.push(item);
-        } else if (tKey === 'fourth' || p.indexOf('四獎') !== -1) {
+        } else if (p.indexOf('四獎') !== -1) {
           pools.fourth5k.push(item);
-        } else if (tKey === 'fifth' || p.indexOf('五獎') !== -1) {
+        } else if (p.indexOf('五獎') !== -1) {
           pools.fifth2k.push(item);
-        } else if (tKey === 'sixth' || p.indexOf('六獎') !== -1) {
+        } else if (p.indexOf('六獎') !== -1) {
           pools.sixth1k.push(item);
         } else {
           pools.grand20k.push(item);
         }
       });
 
-      const dispGrand1 = formatAmountWithUnit(prizeTierAmounts.grand1);
-      const dispSecond = formatAmountWithUnit(prizeTierAmounts.second);
-      const dispThird  = formatAmountWithUnit(prizeTierAmounts.third);
-      const dispFourth = formatAmountWithUnit(prizeTierAmounts.fourth);
-      const dispFifth  = formatAmountWithUnit(prizeTierAmounts.fifth);
-      const dispSixth  = formatAmountWithUnit(prizeTierAmounts.sixth);
-      const dispGrand2 = formatAmountWithUnit(prizeTierAmounts.grand2);
-
-      // 建立第一頁固定模板資料 (Part 1: 1~28, Part 2: 29~58 + 1~2 加開頭獎)
+      // 第一工作頁《領取表1.xls》Part 1（編號 1 ~ 28，列高 27.95）
       const sheet1Part1 = [
-        { no: '1', label: '頭獎*1', content: pools.grand80k[0] ? formatAmountWithUnit(pools.grand80k[0].amount) : dispGrand1, style: 'S1_Red', winner: pools.grand80k[0] }
+        { no: '1', label: '頭獎*1', content: '80000點', noStyle: 'T1_NoMid', prizeStyle: 'T1_Prize1', cellStyle: 'T1_CellMid', fitCellStyle: 'T1_FitMid', endStyle: 'T1_EndMid', winner: pools.grand80k[0] }
       ];
       for (let i = 1; i <= 2; i++) {
-        const w = pools.second30k[i - 1];
-        sheet1Part1.push({ no: String(1 + i), label: `貳獎-${i}`, content: w ? formatAmountWithUnit(w.amount) : dispSecond, style: 'S1_Purple', winner: w });
+        sheet1Part1.push({ no: String(1 + i), label: `貳獎-${i}`, content: '30000點', noStyle: 'T1_NoMid', prizeStyle: 'T1_Prize2', cellStyle: 'T1_CellMid', fitCellStyle: 'T1_FitMid', endStyle: 'T1_EndMid', winner: pools.second30k[i - 1] });
       }
       for (let i = 1; i <= 5; i++) {
-        const w = pools.third10k[i - 1];
-        sheet1Part1.push({ no: String(3 + i), label: `叁獎-${i}`, content: w ? formatAmountWithUnit(w.amount) : dispThird, style: 'S1_Blue', winner: w });
+        sheet1Part1.push({ no: String(3 + i), label: `叁獎-${i}`, content: '10000點', noStyle: 'T1_NoMid', prizeStyle: 'T1_Prize3', cellStyle: 'T1_CellMid', fitCellStyle: 'T1_FitMid', endStyle: 'T1_EndMid', winner: pools.third10k[i - 1] });
       }
       for (let i = 1; i <= 10; i++) {
-        const w = pools.fourth5k[i - 1];
-        sheet1Part1.push({ no: String(8 + i), label: `四獎-${i}`, content: w ? formatAmountWithUnit(w.amount) : dispFourth, style: 'S1_Brown', winner: w });
+        sheet1Part1.push({ no: String(8 + i), label: `四獎-${i}`, content: '5000點', noStyle: 'T1_NoMid', prizeStyle: 'T1_Prize4', cellStyle: 'T1_CellMid', fitCellStyle: 'T1_FitMid', endStyle: 'T1_EndMid', winner: pools.fourth5k[i - 1] });
       }
       for (let i = 1; i <= 10; i++) {
-        const w = pools.fifth2k[i - 1];
-        sheet1Part1.push({ no: String(18 + i), label: `五獎-${i}`, content: w ? formatAmountWithUnit(w.amount) : dispFifth, style: 'S1_Teal', winner: w });
+        const isPage1Last = (i === 10);
+        sheet1Part1.push({
+          no: String(18 + i),
+          label: `五獎-${i}`,
+          content: '2000點',
+          noStyle: isPage1Last ? 'T1_NoBot' : 'T1_NoMid',
+          prizeStyle: isPage1Last ? 'T1_Prize5Bot' : 'T1_Prize5',
+          cellStyle: isPage1Last ? 'T1_CellBot' : 'T1_CellMid',
+          fitCellStyle: isPage1Last ? 'T1_FitBot' : 'T1_FitMid',
+          endStyle: isPage1Last ? 'T1_EndBot' : 'T1_EndMid',
+          winner: pools.fifth2k[i - 1]
+        });
       }
 
+      // 第一工作頁《領取表1.xls》Part 2（編號 29 ~ 58 + 加開頭獎 1~2，列高 26.1）
       const sheet1Part2 = [];
       for (let i = 11; i <= 20; i++) {
-        const w = pools.fifth2k[i - 1];
-        sheet1Part2.push({ no: String(18 + i), label: `五獎-${i}`, content: w ? formatAmountWithUnit(w.amount) : dispFifth, style: 'S1_Teal', winner: w });
+        const isFirstRowAfterHeader = (i === 11);
+        sheet1Part2.push({
+          no: String(18 + i),
+          label: `五獎-${i}`,
+          content: '2000點',
+          noStyle: isFirstRowAfterHeader ? 'T1_NoTopNone' : 'T1_NoMid',
+          prizeStyle: isFirstRowAfterHeader ? 'T1_Prize5TopNone' : 'T1_Prize5',
+          cellStyle: isFirstRowAfterHeader ? 'T1_CellTopNone' : 'T1_CellMid',
+          fitCellStyle: isFirstRowAfterHeader ? 'T1_FitTopNone' : 'T1_FitMid',
+          endStyle: isFirstRowAfterHeader ? 'T1_EndTopNone' : 'T1_EndMid',
+          winner: pools.fifth2k[i - 1]
+        });
       }
       for (let i = 1; i <= 20; i++) {
-        const w = pools.sixth1k[i - 1];
-        sheet1Part2.push({ no: String(38 + i), label: `六獎-${i}`, content: w ? formatAmountWithUnit(w.amount) : dispSixth, style: 'S1_Black', winner: w });
+        sheet1Part2.push({
+          no: String(38 + i),
+          label: `六獎-${i}`,
+          content: '1000點',
+          noStyle: 'T1_NoMid',
+          prizeStyle: 'T1_CellMid',
+          cellStyle: 'T1_CellMid',
+          fitCellStyle: 'T1_FitMid',
+          endStyle: 'T1_EndMid',
+          winner: pools.sixth1k[i - 1]
+        });
       }
-      sheet1Part2.push({ no: '1', label: '頭獎', content: pools.grand20k[0] ? formatAmountWithUnit(pools.grand20k[0].amount) : dispGrand2, style: 'S1_Black', winner: pools.grand20k[0] });
-      sheet1Part2.push({ no: '2', label: '頭獎', content: pools.grand20k[1] ? formatAmountWithUnit(pools.grand20k[1].amount) : dispGrand2, style: 'S1_Black', winner: pools.grand20k[1] });
+      sheet1Part2.push({
+        no: '1',
+        label: '頭獎',
+        content: '20000點',
+        noStyle: 'T1_NoMid',
+        prizeStyle: 'T1_CellMid',
+        cellStyle: 'T1_CellMid',
+        fitCellStyle: 'T1_FitMid',
+        endStyle: 'T1_EndMid',
+        winner: pools.grand20k[0]
+      });
+      sheet1Part2.push({
+        no: '2',
+        label: '頭獎',
+        content: '20000點',
+        noStyle: 'T1_NoBot',
+        prizeStyle: 'T1_CellBot',
+        cellStyle: 'T1_CellBot',
+        fitCellStyle: 'T1_FitBot',
+        endStyle: 'T1_EndBot',
+        winner: pools.grand20k[1]
+      });
 
-      // 建立第二頁資料：58筆標準獎項 + 依中獎會員編號分組統計（頭獎至六獎排序 + 總計列）
       function getTierMeta(prizeStr, ptsVal) {
-        if (prizeStr.indexOf('頭獎') !== -1) return { rank: 1, shortName: '頭獎', points: ptsVal || extractPureNumber(prizeTierAmounts.grand1), style: 'S2_Prize1' };
-        if (prizeStr.indexOf('二獎') !== -1 || prizeStr.indexOf('貳獎') !== -1) return { rank: 2, shortName: '二獎', points: ptsVal || extractPureNumber(prizeTierAmounts.second), style: 'S2_Prize2' };
-        if (prizeStr.indexOf('三獎') !== -1 || prizeStr.indexOf('叁獎') !== -1) return { rank: 3, shortName: '三獎', points: ptsVal || extractPureNumber(prizeTierAmounts.third), style: 'S2_Prize3' };
-        if (prizeStr.indexOf('四獎') !== -1) return { rank: 4, shortName: '四獎', points: ptsVal || extractPureNumber(prizeTierAmounts.fourth), style: 'S2_Prize4' };
-        if (prizeStr.indexOf('五獎') !== -1) return { rank: 5, shortName: '五獎', points: ptsVal || extractPureNumber(prizeTierAmounts.fifth), style: 'S2_Prize5' };
-        if (prizeStr.indexOf('六獎') !== -1) return { rank: 6, shortName: '六獎', points: ptsVal || extractPureNumber(prizeTierAmounts.sixth), style: 'S2_Prize6' };
+        if (prizeStr.indexOf('頭獎') !== -1) return { rank: 1, shortName: '頭獎', points: ptsVal || 80000, style: 'S2_Prize1' };
+        if (prizeStr.indexOf('二獎') !== -1 || prizeStr.indexOf('貳獎') !== -1) return { rank: 2, shortName: '二獎', points: ptsVal || 30000, style: 'S2_Prize2' };
+        if (prizeStr.indexOf('三獎') !== -1 || prizeStr.indexOf('叁獎') !== -1) return { rank: 3, shortName: '三獎', points: ptsVal || 10000, style: 'S2_Prize3' };
+        if (prizeStr.indexOf('四獎') !== -1) return { rank: 4, shortName: '四獎', points: ptsVal || 5000, style: 'S2_Prize4' };
+        if (prizeStr.indexOf('五獎') !== -1) return { rank: 5, shortName: '五獎', points: ptsVal || 2000, style: 'S2_Prize5' };
+        if (prizeStr.indexOf('六獎') !== -1) return { rank: 6, shortName: '六獎', points: ptsVal || 1000, style: 'S2_Prize6' };
         return { rank: 7, shortName: prizeStr, points: ptsVal || 0, style: 'S2_Prize6' };
       }
 
-      // 依中獎會員編號分組
       const memberGroups = {};
       chronological.forEach(item => {
         const num = item.number;
-        const pts = extractPureNumber(item.amount);
+        const pts = parseInt(String(item.amount || '0').replace(/[^0-9]/g, '')) || 0;
         const meta = getTierMeta(item.prize || '', pts);
         if (!memberGroups[num]) {
           memberGroups[num] = {
@@ -3451,21 +3281,19 @@
         }
       });
 
-      // 同一中獎者將獎項照「頭獎至六獎」順序排列
       const sortedMemberGroups = Object.values(memberGroups).map(g => {
         g.prizes.sort((a, b) => a.rank - b.rank);
         return g;
       }).sort((a, b) => a.bestRank - b.bestRank || b.totalPoints - a.totalPoints || a.number.localeCompare(b.number));
 
-      // 計算尚未開出的剩餘獎項列（維持 58 列完整模板，帶入自訂金額）
       const remainingTemplateRows = [];
       const remCounts = [
-        { shortName: '頭獎', points: extractPureNumber(prizeTierAmounts.grand1), style: 'S2_Prize1', count: Math.max(0, 1 - pools.grand80k.length) },
-        { shortName: '二獎', points: extractPureNumber(prizeTierAmounts.second), style: 'S2_Prize2', count: Math.max(0, 2 - pools.second30k.length) },
-        { shortName: '三獎', points: extractPureNumber(prizeTierAmounts.third),  style: 'S2_Prize3', count: Math.max(0, 5 - pools.third10k.length) },
-        { shortName: '四獎', points: extractPureNumber(prizeTierAmounts.fourth), style: 'S2_Prize4', count: Math.max(0, 10 - pools.fourth5k.length) },
-        { shortName: '五獎', points: extractPureNumber(prizeTierAmounts.fifth),  style: 'S2_Prize5', count: Math.max(0, 20 - pools.fifth2k.length) },
-        { shortName: '六獎', points: extractPureNumber(prizeTierAmounts.sixth),  style: 'S2_Prize6', count: Math.max(0, 20 - pools.sixth1k.length) }
+        { shortName: '頭獎', points: 80000, style: 'S2_Prize1', count: Math.max(0, 1 - pools.grand80k.length) },
+        { shortName: '二獎', points: 30000, style: 'S2_Prize2', count: Math.max(0, 2 - pools.second30k.length) },
+        { shortName: '三獎', points: 10000, style: 'S2_Prize3', count: Math.max(0, 5 - pools.third10k.length) },
+        { shortName: '四獎', points: 5000,  style: 'S2_Prize4', count: Math.max(0, 10 - pools.fourth5k.length) },
+        { shortName: '五獎', points: 2000,  style: 'S2_Prize5', count: Math.max(0, 20 - pools.fifth2k.length) },
+        { shortName: '六獎', points: 1000,  style: 'S2_Prize6', count: Math.max(0, 20 - pools.sixth1k.length) }
       ];
       remCounts.forEach(tier => {
         for (let i = 0; i < tier.count; i++) {
@@ -3480,107 +3308,259 @@
  xmlns:x="urn:schemas-microsoft-com:office:excel"
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
  xmlns:html="http://www.w3.org/TR/REC-html40">
+ <ExcelWorkbook xmlns="urn:schemas-microsoft-com:office:excel">
+  <WindowHeight>9000</WindowHeight>
+  <WindowWidth>13860</WindowWidth>
+  <WindowTopX>240</WindowTopX>
+  <WindowTopY>75</WindowTopY>
+  <ProtectStructure>False</ProtectStructure>
+  <ProtectWindows>False</ProtectWindows>
+ </ExcelWorkbook>
  <Styles>
   <Style ss:ID="Default" ss:Name="Normal">
-   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>
-   <Borders/>
-   <Font ss:FontName="標楷體" ss:Size="11" ss:Color="#000000"/>
-   <Interior/>
-   <NumberFormat/>
-   <Protection/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Font ss:Color="#000000" ss:FontName="新細明體" ss:Size="12"/>
   </Style>
 
-  <!-- 第一頁樣式 -->
-  <Style ss:ID="S1_Title">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  <!-- 第一工作頁《領取表1.xls》原始樣式 -->
+  <Style ss:ID="T1_Title">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
    <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
     <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
    </Borders>
-   <Font ss:FontName="標楷體" ss:Size="18" ss:Bold="1" ss:Color="#000000"/>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="16"/>
   </Style>
-  <Style ss:ID="S1_Header">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  <Style ss:ID="T1_HeaderLeft">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="12"/>
+  </Style>
+  <Style ss:ID="T1_HeaderMid">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
    <Borders>
     <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
     <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
     <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
    </Borders>
-   <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="12"/>
   </Style>
-  <Style ss:ID="S1_No">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  <Style ss:ID="T1_HeaderRight">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="12"/>
+  </Style>
+  <Style ss:ID="T1_NoMid">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+  </Style>
+  <Style ss:ID="T1_NoBot">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+  </Style>
+  <Style ss:ID="T1_NoTopNone">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+  </Style>
+  <Style ss:ID="T1_Prize1">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
    <Borders>
     <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
    </Borders>
-   <Font ss:FontName="Times New Roman" ss:Size="11" ss:Color="#000000"/>
+   <Font ss:Bold="1" ss:Color="#FF0000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
   </Style>
-  <Style ss:ID="S1_Red">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  <Style ss:ID="T1_Prize2">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
    <Borders>
     <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
    </Borders>
-   <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#FF0000"/>
+   <Font ss:Bold="1" ss:Color="#666699" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
   </Style>
-  <Style ss:ID="S1_Purple">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  <Style ss:ID="T1_Prize3">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
    <Borders>
     <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
    </Borders>
-   <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#7030A0"/>
+   <Font ss:Bold="1" ss:Color="#0000FF" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
   </Style>
-  <Style ss:ID="S1_Blue">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  <Style ss:ID="T1_Prize4">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
    <Borders>
     <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
    </Borders>
-   <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#0000FF"/>
+   <Font ss:Bold="1" ss:Color="#993300" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
   </Style>
-  <Style ss:ID="S1_Brown">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  <Style ss:ID="T1_Prize5">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
    <Borders>
     <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
    </Borders>
-   <Font ss:FontName="標楷體" ss:Size="11" ss:Color="#833C0C"/>
+   <Font ss:Bold="1" ss:Color="#333399" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
   </Style>
-  <Style ss:ID="S1_Teal">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  <Style ss:ID="T1_Prize5Bot">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#333399" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+  </Style>
+  <Style ss:ID="T1_Prize5TopNone">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#333399" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+  </Style>
+  <Style ss:ID="T1_CellMid">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
    <Borders>
     <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
    </Borders>
-   <Font ss:FontName="標楷體" ss:Size="11" ss:Color="#2F5597"/>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+   <NumberFormat ss:Format="@"/>
   </Style>
-  <Style ss:ID="S1_Black">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  <Style ss:ID="T1_CellBot">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+   <NumberFormat ss:Format="@"/>
+  </Style>
+  <Style ss:ID="T1_CellTopNone">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+   <NumberFormat ss:Format="@"/>
+  </Style>
+  <!-- 中獎資訊專用樣式：啟用 ShrinkToFit="1"，字體大小剛好放進格子內不撐開儲存格 -->
+  <Style ss:ID="T1_FitMid">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0" ss:ShrinkToFit="1"/>
    <Borders>
     <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
     <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
    </Borders>
-   <Font ss:FontName="標楷體" ss:Size="11" ss:Color="#000000"/>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+   <NumberFormat ss:Format="@"/>
+  </Style>
+  <Style ss:ID="T1_FitBot">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+   <NumberFormat ss:Format="@"/>
+  </Style>
+  <Style ss:ID="T1_FitTopNone">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0" ss:ShrinkToFit="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+   <NumberFormat ss:Format="@"/>
+  </Style>
+  <Style ss:ID="T1_EndMid">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+  </Style>
+  <Style ss:ID="T1_EndBot">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+  </Style>
+  <Style ss:ID="T1_EndTopNone">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#000000"/>
+   </Borders>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
+  </Style>
+  <Style ss:ID="T1_BlankSpacer">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="0"/>
+   <Font ss:Bold="1" ss:Color="#000000" ss:FontName="Microsoft JhengHei UI" ss:Size="14"/>
   </Style>
 
-  <!-- 第二頁樣式（依指定色票建立） -->
-  <!-- 獎項、點數、會編 標題底色：鵝黃色 -->
+  <!-- 第二工作頁樣式（維持原樣） -->
   <Style ss:ID="S2_Header">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3592,7 +3572,6 @@
    <Font ss:FontName="標楷體" ss:Size="12" ss:Bold="1" ss:Color="#000000"/>
    <Interior ss:Color="#FFE699" ss:Pattern="Solid"/>
   </Style>
-  <!-- 頭獎底色：亮黃色 -->
   <Style ss:ID="S2_Prize1">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3604,7 +3583,6 @@
    <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>
    <Interior ss:Color="#FFFF66" ss:Pattern="Solid"/>
   </Style>
-  <!-- 二獎底色：粉膚色 -->
   <Style ss:ID="S2_Prize2">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3616,7 +3594,6 @@
    <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>
    <Interior ss:Color="#FCE4D6" ss:Pattern="Solid"/>
   </Style>
-  <!-- 三獎底色：霧藍色 -->
   <Style ss:ID="S2_Prize3">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3628,7 +3605,6 @@
    <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>
    <Interior ss:Color="#D9E1F2" ss:Pattern="Solid"/>
   </Style>
-  <!-- 四獎底色：草綠色 -->
   <Style ss:ID="S2_Prize4">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3640,7 +3616,6 @@
    <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>
    <Interior ss:Color="#E2EFDA" ss:Pattern="Solid"/>
   </Style>
-  <!-- 五獎底色：粉黃色 -->
   <Style ss:ID="S2_Prize5">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3652,7 +3627,6 @@
    <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>
    <Interior ss:Color="#FFF2CC" ss:Pattern="Solid"/>
   </Style>
-  <!-- 六獎底色：灰色 -->
   <Style ss:ID="S2_Prize6">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3664,7 +3638,6 @@
    <Font ss:FontName="標楷體" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>
    <Interior ss:Color="#E7E6E6" ss:Pattern="Solid"/>
   </Style>
-  <!-- 點數字體：亮藍色 -->
   <Style ss:ID="S2_Points">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3675,7 +3648,6 @@
    </Borders>
    <Font ss:FontName="Arial" ss:Size="11" ss:Bold="1" ss:Color="#0000FF"/>
   </Style>
-  <!-- 會編欄位 -->
   <Style ss:ID="S2_Member">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3687,7 +3659,6 @@
    <Font ss:FontName="Arial" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>
    <NumberFormat ss:Format="@"/>
   </Style>
-  <!-- 同一中獎者下方總計列 -->
   <Style ss:ID="S2_TotalRow">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
@@ -3702,90 +3673,92 @@
  </Styles>
 `;
 
-      // 📑 第一工作頁：千弈娛樂城 大摸彩登記表
-      xml += ` <Worksheet ss:Name="大摸彩登記表">
-  <Table ss:DefaultRowHeight="22">
-   <Column ss:Width="42"/>
-   <Column ss:Width="72"/>
-   <Column ss:Width="78"/>
-   <Column ss:Width="85"/>
-   <Column ss:Width="85"/>
-   <Column ss:Width="85"/>
-   <Column ss:Width="85"/>
-   <Column ss:Width="90"/>
-   <Column ss:Width="80"/>
-
-   <Row ss:Height="32">
-    <Cell ss:MergeAcross="8" ss:StyleID="S1_Title"><Data ss:Type="String">千弈娛樂城   大摸彩登記表  年  月  日</Data></Cell>
-   </Row>
-   <Row ss:Height="24">
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">編號</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">獎別</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">獎項內容</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">摸彩卷編號</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">中獎人會編</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">中獎人姓名</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">客人簽名</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">領獎日/班別</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">負責人員</Data></Cell>
-   </Row>
-`;
-
-      function renderSheet1Row(r) {
-        const serialStr = (r.winner && r.winner.serial) ? r.winner.serial : '';
-        const memberNumStr = (r.winner && r.winner.number) ? r.winner.number : '';
-        const memberNameStr = (r.winner && r.winner.fullWinner) ? r.winner.fullWinner : '';
-        return `   <Row ss:Height="22">
-    <Cell ss:StyleID="S1_No"><Data ss:Type="Number">${r.no}</Data></Cell>
-    <Cell ss:StyleID="${r.style}"><Data ss:Type="String">${escapeXml(r.label)}</Data></Cell>
-    <Cell ss:StyleID="${r.style}"><Data ss:Type="String">${escapeXml(r.content)}</Data></Cell>
-    <Cell ss:StyleID="S1_Black"><Data ss:Type="String">${escapeXml(serialStr)}</Data></Cell>
-    <Cell ss:StyleID="S1_Black"><Data ss:Type="String">${escapeXml(memberNumStr)}</Data></Cell>
-    <Cell ss:StyleID="S1_Black"><Data ss:Type="String">${escapeXml(memberNameStr)}</Data></Cell>
-    <Cell ss:StyleID="S1_Black"><Data ss:Type="String"></Data></Cell>
-    <Cell ss:StyleID="S1_Black"><Data ss:Type="String"></Data></Cell>
-    <Cell ss:StyleID="S1_Black"><Data ss:Type="String"></Data></Cell>
+      function renderSheet1Header(rowHeight) {
+        return `<Row ss:AutoFitHeight="0" ss:Height="${rowHeight}">
+    <Cell ss:StyleID="T1_HeaderLeft"><Data ss:Type="String">編號</Data></Cell>
+    <Cell ss:StyleID="T1_HeaderMid"><Data ss:Type="String">獎別</Data></Cell>
+    <Cell ss:StyleID="T1_HeaderMid"><Data ss:Type="String">獎項內容</Data></Cell>
+    <Cell ss:StyleID="T1_HeaderMid"><Data ss:Type="String">摸彩卷編號</Data></Cell>
+    <Cell ss:StyleID="T1_HeaderMid"><Data ss:Type="String">中獎人會編</Data></Cell>
+    <Cell ss:StyleID="T1_HeaderMid"><Data ss:Type="String">中獎人姓名</Data></Cell>
+    <Cell ss:StyleID="T1_HeaderMid"><Data ss:Type="String">客人簽名</Data></Cell>
+    <Cell ss:StyleID="T1_HeaderMid"><Data ss:Type="String">領獎日/班別</Data></Cell>
+    <Cell ss:StyleID="T1_HeaderRight"><Data ss:Type="String">負責人員</Data></Cell>
    </Row>\n`;
       }
 
-      sheet1Part1.forEach(r => { xml += renderSheet1Row(r); });
+      function renderSheet1Row(r, rowHeight) {
+        const serialStr = (r.winner && r.winner.serial) ? r.winner.serial : '';
+        const memberNumStr = (r.winner && r.winner.number) ? r.winner.number : '';
+        const memberNameStr = (r.winner && r.winner.fullWinner) ? r.winner.fullWinner : '';
+        const serialCell = serialStr
+          ? `<Cell ss:StyleID="${r.fitCellStyle}"><Data ss:Type="String">${escapeXml(serialStr)}</Data></Cell>`
+          : `<Cell ss:StyleID="${r.cellStyle}"/>`;
+        const memberNumCell = memberNumStr
+          ? `<Cell ss:StyleID="${r.fitCellStyle}"><Data ss:Type="String">${escapeXml(memberNumStr)}</Data></Cell>`
+          : `<Cell ss:StyleID="${r.cellStyle}"/>`;
+        const memberNameCell = memberNameStr
+          ? `<Cell ss:StyleID="${r.fitCellStyle}"><Data ss:Type="String">${escapeXml(memberNameStr)}</Data></Cell>`
+          : `<Cell ss:StyleID="${r.cellStyle}"/>`;
+        return `<Row ss:AutoFitHeight="0" ss:Height="${rowHeight}">
+    <Cell ss:StyleID="${r.noStyle}"><Data ss:Type="Number">${r.no}</Data></Cell>
+    <Cell ss:StyleID="${r.prizeStyle}"><Data ss:Type="String">${escapeXml(r.label)}</Data></Cell>
+    <Cell ss:StyleID="${r.prizeStyle}"><Data ss:Type="String">${escapeXml(r.content)}</Data></Cell>
+    ${serialCell}
+    ${memberNumCell}
+    ${memberNameCell}
+    <Cell ss:StyleID="${r.cellStyle}"/>
+    <Cell ss:StyleID="${r.cellStyle}"/>
+    <Cell ss:StyleID="${r.endStyle}"/>
+   </Row>\n`;
+      }
 
-      // 中間空白分隔列 + 重複標題列
-      xml += `   <Row ss:Height="18"/>
-   <Row ss:Height="24">
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">編號</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">獎別</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">獎項內容</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">摸彩卷編號</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">中獎人會編</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">中獎人姓名</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">客人簽名</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">領獎日/班別</Data></Cell>
-    <Cell ss:StyleID="S1_Header"><Data ss:Type="String">負責人員</Data></Cell>
+      // 📑 第一工作頁：嚴格鎖定《領取表1.xls》原始欄寬 (38.25 / 67.5 / 84) 與列高 (27.95 / 27 / 26.1)，並設定 1 頁寬 × 2 頁高 + 第 31 列分頁符
+      xml += ` <Worksheet ss:Name="大摸彩登記表">
+  <Table ss:DefaultRowHeight="16.5">
+   <Column ss:AutoFitWidth="0" ss:Width="38.25"/>
+   <Column ss:Span="4" ss:AutoFitWidth="0" ss:Width="67.5"/>
+   <Column ss:Index="7" ss:AutoFitWidth="0" ss:Width="84"/>
+   <Column ss:Span="1" ss:AutoFitWidth="0" ss:Width="67.5"/>
+   <Row ss:AutoFitHeight="0" ss:Height="27.95">
+    <Cell ss:MergeAcross="8" ss:StyleID="T1_Title"><Data ss:Type="String">千弈娛樂城    大摸彩登記表  年 月  日</Data></Cell>
    </Row>
 `;
-
-      sheet1Part2.forEach(r => { xml += renderSheet1Row(r); });
+      xml += renderSheet1Header('27.95');
+      sheet1Part1.forEach(r => { xml += renderSheet1Row(r, '27.95'); });
+      xml += `<Row ss:AutoFitHeight="0" ss:Height="27"><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/></Row>\n`;
+      xml += renderSheet1Header('26.1');
+      sheet1Part2.forEach(r => { xml += renderSheet1Row(r, '26.1'); });
 
       xml += `  </Table>
   <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
    <PageSetup>
-    <Layout x:Orientation="Portrait"/>
-    <PageMargins x:Bottom="0.4" x:Left="0.4" x:Right="0.4" x:Top="0.4"/>
+    <Layout x:Orientation="Portrait" x:CenterHorizontal="1" x:CenterVertical="1"/>
+    <Header x:Margin="0"/>
+    <Footer x:Margin="0"/>
+    <PageMargins x:Bottom="0" x:Left="0" x:Right="0" x:Top="0"/>
    </PageSetup>
    <FitToPage/>
    <Print>
     <FitWidth>1</FitWidth>
-    <FitHeight>0</FitHeight>
+    <FitHeight>2</FitHeight>
     <ValidPrinterInfo/>
     <PaperSizeIndex>9</PaperSizeIndex>
+    <HorizontalResolution>600</HorizontalResolution>
+    <VerticalResolution>600</VerticalResolution>
    </Print>
-   <Selected/>
   </WorksheetOptions>
+  <PageBreaks xmlns="urn:schemas-microsoft-com:office:excel">
+   <RowBreaks>
+    <RowBreak>
+     <Row>31</Row>
+    </RowBreak>
+   </RowBreaks>
+  </PageBreaks>
  </Worksheet>
 `;
 
-      // 📑 第二工作頁：獎項 / 點數 / 會編（依中獎會編統計、頭獎至六獎排序 + 總計表格）
+      // 📑 第二工作頁：獎項 / 點數 / 會編（維持原樣）
       xml += ` <Worksheet ss:Name="點數發放彙總表">
   <Table ss:DefaultRowHeight="22">
    <Column ss:Width="85"/>
@@ -3799,7 +3772,6 @@
    </Row>
 `;
 
-      // 1. 先輸出已開出的中獎者分組（同一中獎者照頭獎至六獎排列，並在最後一個獎項下方新增總計列）
       sortedMemberGroups.forEach(group => {
         group.prizes.forEach(p => {
           xml += `   <Row ss:Height="22">
@@ -3808,7 +3780,6 @@
     <Cell ss:StyleID="S2_Member"><Data ss:Type="String">${escapeXml(group.number)}</Data></Cell>
    </Row>\n`;
         });
-        // 該中獎者最後一個獎項下方新增總計列
         xml += `   <Row ss:Height="24">
     <Cell ss:StyleID="S2_TotalRow"><Data ss:Type="String">總計</Data></Cell>
     <Cell ss:StyleID="S2_TotalRow"><Data ss:Type="Number">${group.totalPoints}</Data></Cell>
@@ -3816,7 +3787,6 @@
    </Row>\n`;
       });
 
-      // 2. 接著輸出尚未開出的剩餘獎項模板列（會編留空）
       remainingTemplateRows.forEach(r => {
         xml += `   <Row ss:Height="22">
     <Cell ss:StyleID="${r.style}"><Data ss:Type="String">${escapeXml(r.shortName)}</Data></Cell>
@@ -3911,7 +3881,6 @@
       const w = bgCanvas.width, h = bgCanvas.height;
       bgCtx.clearRect(0, 0, w, h);
 
-      /* 奢華金屬深紅漸層背景 */
       const radialGrad = bgCtx.createRadialGradient(w * 0.5, h * 0.45, h * 0.08, w * 0.5, h * 0.5, Math.max(w, h) * 0.88);
       radialGrad.addColorStop(0, '#720916');
       radialGrad.addColorStop(0.45, '#42040b');
