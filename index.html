@@ -1086,19 +1086,65 @@ body.pseudo-fullscreen .container { height: 100vh; }
 
 <script>
 /* ==========================================================
-🎯 各獎項名額、序號與可獨立修改金額設定
+🎯 各獎項名稱、金額、名額與文字／閃電顏色自訂設定
 ========================================================== */
 const DEFAULT_PRIZE_TIERS = [
-{ key: 'sixth', label: '六獎', displayPrefix: '六獎', prefix: '六獎', defaultAmount: '1000', total: 20, themeKey: '六獎1000點' },
-{ key: 'fifth', label: '五獎', displayPrefix: '五獎', prefix: '五獎', defaultAmount: '2000', total: 20, themeKey: '五獎2000點' },
-{ key: 'fourth', label: '四獎', displayPrefix: '四獎', prefix: '四獎', defaultAmount: '5000', total: 10, themeKey: '四獎5000點' },
-{ key: 'third', label: '三獎', displayPrefix: '三獎', prefix: '三獎', defaultAmount: '10000', total: 5, themeKey: '三獎10000點' },
-{ key: 'second', label: '二獎', displayPrefix: '二獎', prefix: '二獎', defaultAmount: '30000', total: 2, themeKey: '二獎30000點' },
-{ key: 'grand80k', label: '頭獎', displayPrefix: '頭獎', prefix: '頭獎', defaultAmount: '80000', total: 1, themeKey: '頭獎80000點' },
-{ key: 'grand20k', label: '頭獎(加開)', displayPrefix: '頭獎', prefix: '頭獎20000', defaultAmount: '20000', total: 2, themeKey: '頭獎20000點' }
+{ key: 'sixth', slotLabel: '六獎檔', label: '六獎', displayPrefix: '六獎', prefix: '六獎', defaultAmount: '1000', total: 20, themeKey: '六獎1000點', isGrand: false, spinHint: '標準秒數', defaultTextColor: '#00f3ff', defaultTextRainbow: false, defaultBoltColor: '#00f3ff', defaultBoltRainbow: false, rank: 6 },
+{ key: 'fifth', slotLabel: '五獎檔', label: '五獎', displayPrefix: '五獎', prefix: '五獎', defaultAmount: '2000', total: 20, themeKey: '五獎2000點', isGrand: false, spinHint: '標準秒數', defaultTextColor: '#20ff78', defaultTextRainbow: false, defaultBoltColor: '#00ff66', defaultBoltRainbow: false, rank: 5 },
+{ key: 'fourth', slotLabel: '四獎檔', label: '四獎', displayPrefix: '四獎', prefix: '四獎', defaultAmount: '5000', total: 10, themeKey: '四獎5000點', isGrand: false, spinHint: '標準秒數', defaultTextColor: '#fff200', defaultTextRainbow: false, defaultBoltColor: '#fff200', defaultBoltRainbow: false, rank: 4 },
+{ key: 'third', slotLabel: '三獎檔', label: '三獎', displayPrefix: '三獎', prefix: '三獎', defaultAmount: '10000', total: 5, themeKey: '三獎10000點', isGrand: false, spinHint: '標準秒數', defaultTextColor: '#ff5252', defaultTextRainbow: false, defaultBoltColor: '#ff2a2a', defaultBoltRainbow: false, rank: 3 },
+{ key: 'second', slotLabel: '二獎檔', label: '二獎', displayPrefix: '二獎', prefix: '二獎', defaultAmount: '30000', total: 2, themeKey: '二獎30000點', isGrand: false, spinHint: '標準秒數', defaultTextColor: '#df4aff', defaultTextRainbow: false, defaultBoltColor: '#d000ff', defaultBoltRainbow: false, rank: 2 },
+{ key: 'grand80k', slotLabel: '頭獎檔', label: '頭獎', displayPrefix: '頭獎', prefix: '頭獎', defaultAmount: '80000', total: 1, themeKey: '頭獎80000點', isGrand: true, spinHint: '👑 頭獎秒數', defaultTextColor: '#fbe39d', defaultTextRainbow: true, defaultBoltColor: '#00f3ff', defaultBoltRainbow: true, rank: 1 },
+{ key: 'grand20k', slotLabel: '頭獎(加開)檔', label: '頭獎', displayPrefix: '頭獎', prefix: '頭獎20000', defaultAmount: '20000', total: 2, themeKey: '頭獎20000點', isGrand: true, spinHint: '👑 頭獎秒數', defaultTextColor: '#fbe39d', defaultTextRainbow: true, defaultBoltColor: '#00f3ff', defaultBoltRainbow: true, rank: 1 }
 ];
 
 let currentActiveTierKey = 'sixth';
+
+function hexToRgb(hex) {
+const clean = String(hex || '').replace('#', '').trim();
+if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+return {
+r: parseInt(clean.slice(0, 2), 16),
+g: parseInt(clean.slice(2, 4), 16),
+b: parseInt(clean.slice(4, 6), 16)
+};
+}
+if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+return {
+r: parseInt(clean[0] + clean[0], 16),
+g: parseInt(clean[1] + clean[1], 16),
+b: parseInt(clean[2] + clean[2], 16)
+};
+}
+return { r: 223, g: 183, b: 108 };
+}
+
+function hexToRgba(hex, alpha) {
+const { r, g, b } = hexToRgb(hex);
+return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function darkenHex(hex, factor = 0.55) {
+const { r, g, b } = hexToRgb(hex);
+const nr = Math.max(0, Math.min(255, Math.round(r * factor)));
+const ng = Math.max(0, Math.min(255, Math.round(g * factor)));
+const nb = Math.max(0, Math.min(255, Math.round(b * factor)));
+return '#' + [nr, ng, nb].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function hexToDarkBgRgba(hex, alpha = 0.92) {
+const { r, g, b } = hexToRgb(hex);
+const nr = Math.min(68, Math.round(r * 0.22) + 8);
+const ng = Math.min(68, Math.round(g * 0.22) + 4);
+const nb = Math.min(68, Math.round(b * 0.22) + 8);
+return `rgba(${nr}, ${ng}, ${nb}, ${alpha})`;
+}
+
+function formatPrizeAmountDisplay(amount) {
+const raw = String(amount === undefined || amount === null ? '' : amount).trim();
+if (!raw) return '';
+return /^\d+$/.test(raw) ? `${raw}點` : raw;
+}
 
 function getSavedPrizeAmounts() {
 const raw = safeGetStorage('raffle_custom_prize_amounts');
@@ -1108,21 +1154,67 @@ try { return JSON.parse(raw) || {}; } catch(e) {}
 return {};
 }
 
+function getSavedPrizeConfigs() {
+const raw = safeGetStorage('raffle_custom_prize_configs');
+if (raw) {
+try { return JSON.parse(raw) || {}; } catch(e) {}
+}
+return {};
+}
+
 function getTierConfig(tierKey) {
 const base = DEFAULT_PRIZE_TIERS.find(t => t.key === tierKey);
 if (!base) return null;
-const saved = getSavedPrizeAmounts();
-const amt = (saved[tierKey] !== undefined && String(saved[tierKey]).trim() !== '')
-? String(saved[tierKey]).trim()
-: base.defaultAmount;
-const prizeName = `${base.displayPrefix}${amt}點`;
-const prefix = base.key === 'grand20k' ? `頭獎${amt}` : base.prefix;
+const savedConfigs = getSavedPrizeConfigs();
+const legacyAmounts = getSavedPrizeAmounts();
+const cfg = savedConfigs[tierKey] || {};
+
+const name = (cfg.name !== undefined && String(cfg.name).trim() !== '')
+? String(cfg.name).trim()
+: base.displayPrefix;
+
+let amount;
+if (cfg.amount !== undefined) {
+amount = String(cfg.amount).trim();
+} else if (legacyAmounts[tierKey] !== undefined && String(legacyAmounts[tierKey]).trim() !== '') {
+amount = String(legacyAmounts[tierKey]).trim();
+} else {
+amount = base.defaultAmount;
+}
+
+const parsedTotal = (cfg.total !== undefined && cfg.total !== '' && !isNaN(parseInt(cfg.total, 10)))
+? Math.max(0, Math.min(999, parseInt(cfg.total, 10)))
+: base.total;
+
+const textColor = (typeof cfg.textColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(cfg.textColor))
+? cfg.textColor
+: base.defaultTextColor;
+const textRainbow = (cfg.textRainbow !== undefined) ? !!cfg.textRainbow : !!base.defaultTextRainbow;
+
+const boltColor = (typeof cfg.boltColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(cfg.boltColor))
+? cfg.boltColor
+: base.defaultBoltColor;
+const boltRainbow = (cfg.boltRainbow !== undefined) ? !!cfg.boltRainbow : !!base.defaultBoltRainbow;
+
+const pointsLabel = formatPrizeAmountDisplay(amount);
+const prizeName = pointsLabel ? `${name}${pointsLabel}` : name;
+const prefix = (base.key === 'grand20k' && name === base.displayPrefix && amount)
+? `${name}${amount}`
+: name;
+
 return {
 ...base,
-amount: amt,
+name,
+label: name,
+amount,
+total: parsedTotal,
 prizeName,
 prefix,
-pointsLabel: `${amt}點`
+pointsLabel,
+textColor,
+textRainbow,
+boltColor,
+boltRainbow
 };
 }
 
@@ -1131,12 +1223,12 @@ return DEFAULT_PRIZE_TIERS.map(t => getTierConfig(t.key));
 }
 
 function resolveTierFromRecord(prizeName, amount = '', tierKey = '') {
-if (tierKey) {
+if (tierKey && tierKey !== 'custom') {
 const byKey = getTierConfig(tierKey);
 if (byKey) return byKey;
 }
 const all = getAllPrizeTiers();
-const exact = all.find(t => t.prizeName === prizeName || t.themeKey === prizeName);
+const exact = all.find(t => t.prizeName === prizeName || t.themeKey === prizeName || t.name === prizeName || t.prefix === prizeName);
 if (exact) return exact;
 const p = String(prizeName || '');
 const amt = String(amount || '');
@@ -1147,7 +1239,7 @@ if (p.indexOf('三獎') !== -1 || p.indexOf('叁獎') !== -1) return getTierConf
 if (p.indexOf('二獎') !== -1 || p.indexOf('貳獎') !== -1) return getTierConfig('second');
 if (p.indexOf('頭獎') !== -1) {
 const g20 = getTierConfig('grand20k');
-if (p.indexOf('加開') !== -1 || p.indexOf(g20.amount) !== -1 || amt === g20.amount || p.indexOf('20000') !== -1) {
+if (p.indexOf('加開') !== -1 || (g20.amount && (p.indexOf(g20.amount) !== -1 || amt === g20.amount)) || p.indexOf('20000') !== -1) {
 return g20;
 }
 return getTierConfig('grand80k');
@@ -1155,12 +1247,40 @@ return getTierConfig('grand80k');
 return null;
 }
 
-function updatePrizeAmount(tierKey, newVal) {
-const clean = String(newVal || '').replace(/[^0-9]/g, '');
-if (!clean) return false;
-const saved = getSavedPrizeAmounts();
-saved[tierKey] = clean;
-safeSetStorage('raffle_custom_prize_amounts', JSON.stringify(saved));
+function updatePrizeTierConfig(tierKey, patch) {
+const base = DEFAULT_PRIZE_TIERS.find(t => t.key === tierKey);
+if (!base || !patch || typeof patch !== 'object') return false;
+const saved = getSavedPrizeConfigs();
+const current = saved[tierKey] ? { ...saved[tierKey] } : {};
+
+if (patch.name !== undefined) {
+const cleanName = String(patch.name).trim();
+current.name = cleanName || base.displayPrefix;
+}
+if (patch.amount !== undefined) {
+current.amount = String(patch.amount).trim();
+}
+if (patch.total !== undefined) {
+const numTotal = parseInt(patch.total, 10);
+if (!isNaN(numTotal)) {
+current.total = Math.max(0, Math.min(999, numTotal));
+}
+}
+if (patch.textColor !== undefined && /^#[0-9a-fA-F]{6}$/.test(patch.textColor)) {
+current.textColor = patch.textColor;
+}
+if (patch.textRainbow !== undefined) {
+current.textRainbow = !!patch.textRainbow;
+}
+if (patch.boltColor !== undefined && /^#[0-9a-fA-F]{6}$/.test(patch.boltColor)) {
+current.boltColor = patch.boltColor;
+}
+if (patch.boltRainbow !== undefined) {
+current.boltRainbow = !!patch.boltRainbow;
+}
+
+saved[tierKey] = current;
+safeSetStorage('raffle_custom_prize_configs', JSON.stringify(saved));
 
 if (currentActiveTierKey === tierKey && !isGrandPrizePaused && !isDrawingInProgress) {
 const tier = getTierConfig(tierKey);
@@ -1168,10 +1288,18 @@ if (tier) {
 applyPrizeChangeFromRemote(tier.prizeName, tier.amount, tier.key);
 }
 }
+renderHistory();
 return true;
 }
 
-function resetPrizeAmounts() {
+function updatePrizeAmount(tierKey, newVal) {
+const clean = String(newVal || '').trim();
+if (!clean) return false;
+return updatePrizeTierConfig(tierKey, { amount: clean });
+}
+
+function resetPrizeConfigs() {
+safeRemoveStorage('raffle_custom_prize_configs');
 safeRemoveStorage('raffle_custom_prize_amounts');
 if (currentActiveTierKey && currentActiveTierKey !== 'custom' && !isGrandPrizePaused && !isDrawingInProgress) {
 const tier = getTierConfig(currentActiveTierKey);
@@ -1179,6 +1307,11 @@ if (tier) {
 applyPrizeChangeFromRemote(tier.prizeName, tier.amount, tier.key);
 }
 }
+renderHistory();
+}
+
+function resetPrizeAmounts() {
+resetPrizeConfigs();
 }
 
 function getPrizeQuotaMeta(prizeName, tierKey = '') {
@@ -1201,7 +1334,7 @@ const ordinal = counts[groupKey];
 const prefix = tier ? tier.prefix : (item.prize || '獎項');
 const slotLabel = `${prefix}-${ordinal}`;
 const pointsText = (item.amount && item.amount !== '0')
-? `${item.amount}點`
+? formatPrizeAmountDisplay(item.amount)
 : (tier ? tier.pointsLabel : '');
 return {
 ...item,
@@ -1605,9 +1738,14 @@ return digits;
 function getLiveMonitorState() {
 const pElem = document.getElementById('currentPrizeText');
 const wElem = document.getElementById('currentWinnerText');
+const textColor = currentPrizeTheme.textColor === 'rainbow' ? '#fbe39d' : (currentPrizeTheme.textColor || '#00f3ff');
+const borderColor = currentPrizeTheme.type === 'rainbow' ? '#00f3ff' : (currentPrizeTheme.plasma || textColor);
 return {
 currentPrize: pElem ? pElem.innerText : getTierConfig('sixth').prizeName,
-prizeColor: currentPrizeTheme.textColor === 'rainbow' ? '#fbe39d' : currentPrizeTheme.textColor,
+prizeColor: textColor,
+prizeBorderColor: borderColor,
+prizeTextRainbow: currentPrizeTheme.textColor === 'rainbow',
+prizeBoltRainbow: currentPrizeTheme.type === 'rainbow',
 winnerSubtitle: wElem ? wElem.innerText : '摸彩即將開獎',
 fullWinnerName: latestFullWinnerName,
 maskedWinnerName: latestMaskedWinnerName,
@@ -1627,13 +1765,13 @@ postRaffleEvent('SYNC_STATE', getLiveMonitorState());
 }
 
 /* ==========================================================
-🎛️ 獨立控制台（重新配置版面 ＋ 各獎項金額獨立修改功能）
+🎛️ 獨立控制台（開獎監控操作區 ＋ 單獨獎項自訂設定專區）
 ========================================================== */
 function openIndependentPopupController() {
-const width = 1160;
-const height = 760;
-const left = Math.max(20, window.screenX + 30);
-const top = Math.max(20, window.screenY + 30);
+const width = 1240;
+const height = 840;
+const left = Math.max(20, window.screenX + 24);
+const top = Math.max(20, window.screenY + 24);
 
 if (popupControllerWindow && !popupControllerWindow.closed) {
 popupControllerWindow.focus();
@@ -1676,17 +1814,19 @@ doc.write(`<!DOCTYPE html>
 body {
 background: radial-gradient(circle at 50% 25%, #4e0711 0%, #1d0104 100%);
 color: #fff8f0;
-padding: 14px 16px;
+padding: 14px 16px 20px;
 display: flex;
 flex-direction: column;
-gap: 12px;
-height: 100vh;
-overflow: hidden;
+gap: 13px;
+min-height: 100vh;
+overflow-y: auto;
+overflow-x: hidden;
 }
 .header-bar {
 display: flex;
 align-items: center;
 justify-content: space-between;
+gap: 10px;
 border-bottom: 2px solid var(--gold-bright);
 padding-bottom: 9px;
 flex-shrink: 0;
@@ -1700,6 +1840,27 @@ align-items: center;
 gap: 8px;
 letter-spacing: 1px;
 }
+.header-right {
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.jump-settings-btn {
+background: rgba(251, 227, 157, 0.16);
+border: 1px solid rgba(251, 227, 157, 0.6);
+color: var(--gold-bright);
+border-radius: 20px;
+padding: 4px 13px;
+font-size: 0.78rem;
+font-weight: 800;
+cursor: pointer;
+transition: 0.2s;
+white-space: nowrap;
+}
+.jump-settings-btn:hover {
+background: rgba(251, 227, 157, 0.3);
+color: #fff;
+}
 .status-badge {
 background: rgba(0, 255, 136, 0.14);
 color: #00ff88;
@@ -1708,6 +1869,7 @@ border-radius: 20px;
 padding: 4px 12px;
 font-size: 0.78rem;
 font-weight: 800;
+white-space: nowrap;
 }
 .status-badge.locked-mode {
 background: rgba(255, 70, 70, 0.25);
@@ -1720,25 +1882,19 @@ from { transform: scale(1); }
 to { transform: scale(1.04); box-shadow: 0 0 12px rgba(255,235,59,0.6); }
 }
 
-/* 📐 重新配置雙欄結構：左 44% 監控紀錄 / 右 56% 分區控制與金額設定 */
+/* 📐 上半區：雙欄開獎操作與即時監控 */
 .workspace-grid {
-flex: 1;
 display: grid;
-grid-template-columns: 44fr 56fr;
+grid-template-columns: 45fr 55fr;
 gap: 14px;
-min-height: 0;
+align-items: stretch;
 }
 
 .left-col, .right-col {
 display: flex;
 flex-direction: column;
 gap: 11px;
-min-height: 0;
-}
-
-.right-col {
-overflow-y: auto;
-padding-right: 2px;
+min-width: 0;
 }
 
 .card {
@@ -1756,16 +1912,18 @@ box-shadow: 0 8px 24px rgba(0,0,0,0.72);
 display: flex;
 align-items: center;
 justify-content: space-between;
+gap: 8px;
 border-bottom: 1px solid rgba(251, 227, 157, 0.28);
 padding-bottom: 6px;
 }
 .card-title {
-font-size: 0.9rem;
+font-size: 0.92rem;
 font-weight: 900;
 color: var(--gold-bright);
 display: flex;
 align-items: center;
 gap: 6px;
+flex-wrap: wrap;
 }
 
 /* 📺 左上：大螢幕即時監控 */
@@ -1805,6 +1963,10 @@ color: #00f3ff;
 letter-spacing: 2px;
 text-shadow: 0 2px 8px rgba(0,0,0,0.9);
 }
+.mon-prize-box.rainbow-preview-text {
+color: #ffffff !important;
+text-shadow: 0 0 6px #fff, 0 0 12px #ff00cc, 0 0 20px #00f3ff;
+}
 .mon-subtitle {
 font-size: 0.88rem;
 font-weight: 800;
@@ -1839,7 +2001,7 @@ border: 1.5px solid #dfb76c;
 .mon-digit {
 flex: 1;
 max-width: 72px;
-height: 74px;
+height: 70px;
 background: #140003;
 border: 1.5px solid var(--gold-bright);
 border-radius: 7px;
@@ -1847,7 +2009,7 @@ display: flex;
 align-items: center;
 justify-content: center;
 font-family: "Orbitron", sans-serif;
-font-size: 2.75rem;
+font-size: 2.6rem;
 font-weight: 900;
 color: #ffffff;
 text-shadow: 0 0 10px var(--primary);
@@ -1856,7 +2018,8 @@ text-shadow: 0 0 10px var(--primary);
 /* 🏆 左下：最新開獎紀錄核對 */
 .history-card {
 flex: 1;
-min-height: 0;
+min-height: 155px;
+max-height: 215px;
 }
 .mon-history-mini {
 flex: 1;
@@ -1885,6 +2048,10 @@ white-space: nowrap;
 }
 
 /* 🎯 右上：開獎操作核心卡 */
+.draw-control-card {
+flex: 1;
+justify-content: space-between;
+}
 .grand-lock-notice {
 display: none;
 background: rgba(255, 50, 50, 0.25);
@@ -1959,7 +2126,7 @@ border-radius: 8px;
 border: 1.5px solid rgba(251, 227, 157, 0.6);
 background: #ffffff;
 color: #1a0205;
-font-size: 1rem;
+font-size: 0.98rem;
 font-weight: 900;
 outline: none;
 transition: all 0.2s;
@@ -1987,57 +2154,24 @@ grid-template-columns: 1fr 1fr;
 gap: 8px;
 }
 
-/* 💰 右中：各獎項金額獨立設定面板 */
-.amount-editor-grid {
+/* 🛠️ 系統與名單按鈕列 */
+.system-actions-grid {
 display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 7px 10px;
+grid-template-columns: 1fr 1fr 0.85fr;
+gap: 8px;
 }
-.amount-item {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 6px;
-background: rgba(0, 0, 0, 0.28);
-border: 1px solid rgba(251, 227, 157, 0.28);
-border-radius: 8px;
-padding: 5px 8px;
-}
-.amount-item-label {
-font-size: 0.82rem;
-font-weight: 900;
-color: #ffe7a8;
-white-space: nowrap;
-}
-.amount-input-wrap {
-display: flex;
-align-items: center;
-gap: 4px;
-flex: 1;
-max-width: 128px;
-}
-.amount-input {
-padding: 4px 7px !important;
-font-size: 0.9rem !important;
-text-align: right;
-border-radius: 6px !important;
-}
-.amount-unit {
-font-size: 0.78rem;
-font-weight: 800;
-color: var(--gold-bright);
-white-space: nowrap;
-}
+
 .mini-btn {
 background: rgba(251, 227, 157, 0.14);
 border: 1px solid rgba(251, 227, 157, 0.45);
 color: var(--gold-bright);
 border-radius: 6px;
-padding: 3px 9px;
-font-size: 0.75rem;
+padding: 4px 10px;
+font-size: 0.76rem;
 font-weight: 800;
 cursor: pointer;
 transition: 0.2s;
+white-space: nowrap;
 }
 .mini-btn:hover:not(:disabled) {
 background: rgba(251, 227, 157, 0.28);
@@ -2048,7 +2182,7 @@ opacity: 0.45;
 cursor: not-allowed;
 }
 .amount-saved-hint {
-font-size: 0.74rem;
+font-size: 0.76rem;
 color: #00ff88;
 font-weight: 800;
 opacity: 0;
@@ -2056,11 +2190,182 @@ transition: opacity 0.25s ease;
 }
 .amount-saved-hint.show { opacity: 1; }
 
-/* 🛠️ 右下：系統與名單按鈕列 */
-.system-actions-grid {
+/* 🏆 單獨全寬區域：獎項自訂設定專區 */
+.prize-settings-section {
+border: 2px solid #dfb76c;
+background: linear-gradient(170deg, rgba(72, 6, 15, 0.96) 0%, rgba(34, 2, 7, 0.98) 100%);
+gap: 10px;
+}
+.prize-settings-subtitle {
+font-size: 0.76rem;
+color: #fcebd5;
+opacity: 0.82;
+font-weight: 700;
+}
+.prize-settings-table-wrap {
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+.prize-settings-head, .prize-setting-row {
 display: grid;
-grid-template-columns: 1fr 1fr 0.85fr;
+grid-template-columns: 118px 1.15fr 1.1fr 94px 132px 132px 1.25fr;
 gap: 8px;
+align-items: center;
+}
+.prize-settings-head {
+padding: 5px 10px;
+background: rgba(251, 227, 157, 0.12);
+border: 1px solid rgba(251, 227, 157, 0.3);
+border-radius: 8px;
+font-size: 0.78rem;
+font-weight: 900;
+color: var(--gold-bright);
+text-align: center;
+}
+.prize-settings-head > div:first-child { text-align: left; }
+.prize-setting-row {
+padding: 6px 10px;
+background: rgba(0, 0, 0, 0.28);
+border: 1px solid rgba(251, 227, 157, 0.22);
+border-radius: 9px;
+transition: border-color 0.2s, background 0.2s;
+}
+.prize-setting-row:hover {
+border-color: rgba(251, 227, 157, 0.52);
+background: rgba(251, 227, 157, 0.06);
+}
+.prize-setting-row.active-tier-row {
+border-color: #00f3ff;
+background: rgba(0, 243, 255, 0.08);
+}
+.tier-slot-badge {
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+.tier-slot-name {
+font-size: 0.84rem;
+font-weight: 900;
+color: #fbe39d;
+line-height: 1.2;
+}
+.tier-spin-tag {
+font-size: 0.68rem;
+font-weight: 800;
+color: #ffe3b0;
+opacity: 0.78;
+}
+.tier-spin-tag.grand-spin {
+color: #ffeb3b;
+opacity: 1;
+}
+.ps-input {
+padding: 5px 8px !important;
+font-size: 0.88rem !important;
+border-radius: 6px !important;
+}
+.ps-qty-wrap {
+display: flex;
+align-items: center;
+gap: 4px;
+}
+.ps-qty-input {
+padding: 5px 6px !important;
+font-size: 0.88rem !important;
+text-align: center;
+border-radius: 6px !important;
+}
+.ps-unit {
+font-size: 0.76rem;
+font-weight: 800;
+color: var(--gold-bright);
+white-space: nowrap;
+}
+.color-control-group {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 5px;
+}
+.ps-color-picker {
+width: 34px;
+height: 30px;
+padding: 1px;
+border: 1.5px solid rgba(251, 227, 157, 0.65);
+border-radius: 6px;
+background: #1a0205;
+cursor: pointer;
+flex-shrink: 0;
+}
+.ps-color-picker:disabled {
+opacity: 0.45;
+cursor: not-allowed;
+}
+.rainbow-pill-btn {
+padding: 4px 8px;
+border-radius: 6px;
+border: 1px solid rgba(255, 255, 255, 0.28);
+background: rgba(255, 255, 255, 0.08);
+color: rgba(255, 240, 220, 0.78);
+font-size: 0.73rem;
+font-weight: 800;
+cursor: pointer;
+white-space: nowrap;
+transition: 0.2s;
+}
+.rainbow-pill-btn:hover:not(:disabled) {
+background: rgba(255, 255, 255, 0.18);
+color: #fff;
+}
+.rainbow-pill-btn.active {
+background: linear-gradient(90deg, #ff0055, #ff9900, #00cc66, #00bbff, #aa00ff);
+border-color: #ffffff;
+color: #ffffff;
+text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+box-shadow: 0 0 10px rgba(0, 243, 255, 0.45);
+}
+.rainbow-pill-btn:disabled {
+opacity: 0.45;
+cursor: not-allowed;
+}
+.ps-preview-btn {
+width: 100%;
+padding: 5px 8px;
+border-radius: 7px;
+border: 2px solid #00f3ff;
+background: rgba(24, 4, 10, 0.92);
+font-size: 0.85rem;
+font-weight: 900;
+text-align: center;
+cursor: pointer;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+transition: transform 0.15s ease, filter 0.15s ease;
+}
+.ps-preview-btn:hover:not(:disabled) {
+transform: scale(1.02);
+filter: brightness(1.12);
+}
+.ps-preview-btn:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+}
+.ps-preview-btn.rainbow-text-badge {
+color: #ffffff !important;
+text-shadow: 0 0 5px #fff, 0 0 10px #ff0099, 0 0 16px #00f3ff;
+}
+.prize-settings-footer {
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 8px;
+padding-top: 4px;
+border-top: 1px dashed rgba(251, 227, 157, 0.25);
+font-size: 0.78rem;
+color: #ffe8b5;
 }
 
 .luxury-btn {
@@ -2102,7 +2407,7 @@ box-shadow: 0 6px 18px rgba(223, 183, 108, 0.38);
 .luxury-btn.gold-accent:hover:not(:disabled) { filter: brightness(1.08); color: #000; }
 
 /* 自訂捲軸 */
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 7px; }
 ::-webkit-scrollbar-track { background: rgba(25, 1, 4, 0.7); border-radius: 4px; }
 ::-webkit-scrollbar-thumb { background: rgba(223, 183, 108, 0.55); border-radius: 4px; }
 </style>
@@ -2110,9 +2415,13 @@ box-shadow: 0 6px 18px rgba(223, 183, 108, 0.38);
 <body>
 <div class="header-bar">
 <div class="title">🎛️ 千弈娛樂城 - 摸彩開獎主控台</div>
+<div class="header-right">
+<button class="jump-settings-btn" id="btnJumpSettings">🏆 獎項設定專區 ↓</button>
 <div class="status-badge" id="topStatusBadge">⚡ 雙螢幕即時同步中</div>
 </div>
+</div>
 
+<!-- 上半區：即時監控 ＋ 開獎控制 -->
 <div class="workspace-grid">
 <!-- 左欄：即時監控 ＋ 開獎紀錄核對 -->
 <div class="left-col">
@@ -2144,10 +2453,10 @@ box-shadow: 0 6px 18px rgba(223, 183, 108, 0.38);
 </div>
 </div>
 
-<!-- 右欄：三段式卡片控制區 -->
+<!-- 右欄：開獎核心操作 ＋ 系統匯出 -->
 <div class="right-col">
-<!-- 區塊 1：開獎核心操作 -->
-<div class="card">
+<div class="card draw-control-card">
+<div style="display:flex; flex-direction:column; gap:10px;">
 <div class="card-title-row">
 <div class="card-title">🎯 開獎操作控制</div>
 <span style="font-size:0.75rem; color:#fcebd5; opacity:0.8;">快捷鍵：Space 發布 ／ X 解除定格</span>
@@ -2183,8 +2492,10 @@ box-shadow: 0 6px 18px rgba(223, 183, 108, 0.38);
 <input type="text" id="serialIn" placeholder="例如：A0888" autocomplete="off">
 </div>
 </div>
+</div>
 
-<button class="luxury-btn gold-accent" id="btnPublish" style="height: 46px;">
+<div style="display:flex; flex-direction:column; gap:9px; margin-top:6px;">
+<button class="luxury-btn gold-accent" id="btnPublish" style="height: 50px;">
 🚀 正式發布中獎號碼 [Space]
 </button>
 
@@ -2197,24 +2508,10 @@ box-shadow: 0 6px 18px rgba(223, 183, 108, 0.38);
 </button>
 </div>
 </div>
-
-<!-- 區塊 2：各獎項金額獨立修改 -->
-<div class="card">
-<div class="card-title-row">
-<div class="card-title">
-<span>💰 各獎項金額設定</span>
-<span class="amount-saved-hint" id="amountSavedHint">✓ 已即時同步</span>
-</div>
-<div style="display:flex; gap:6px; align-items:center;">
-<button class="mini-btn" id="btnResetAmounts" title="恢復所有獎項為預設點數">↺ 恢復預設</button>
-<button class="mini-btn" id="btnToggleAmounts">收合 ▲</button>
-</div>
-</div>
-<div class="amount-editor-grid" id="amountEditorGrid"></div>
 </div>
 
-<!-- 區塊 3：系統與名單匯出 -->
-<div class="card" style="padding: 11px 14px;">
+<!-- 系統與名單匯出 -->
+<div class="card" style="padding: 12px 14px;">
 <div class="system-actions-grid">
 <button class="luxury-btn" id="btnToggleEnd">🏁 切換圓滿結束畫面</button>
 <button class="luxury-btn" id="btnExport">📊 匯出中獎名單</button>
@@ -2222,6 +2519,38 @@ box-shadow: 0 6px 18px rgba(223, 183, 108, 0.38);
 🗑️ 清空紀錄
 </button>
 </div>
+</div>
+</div>
+</div>
+
+<!-- 單獨區域：🏆 獎項自訂設定專區（名稱／金額／數量／文字與閃電顏色） -->
+<div class="card prize-settings-section" id="prizeSettingsSection">
+<div class="card-title-row">
+<div class="card-title">
+<span>🏆 獎項自訂設定專區</span>
+<span class="prize-settings-subtitle">（可修改名稱、金額、數量、文字與閃電顏色；轉動秒數維持原六獎～頭獎設定）</span>
+<span class="amount-saved-hint" id="amountSavedHint">✓ 已即時同步並套用至中獎表格</span>
+</div>
+<div style="display:flex; gap:6px; align-items:center;">
+<button class="mini-btn" id="btnResetConfigs" title="恢復所有獎項名稱、金額、數量與顏色為預設值">↺ 恢復預設</button>
+<button class="mini-btn" id="btnTogglePrizeSettings">收合 ▲</button>
+</div>
+</div>
+
+<div class="prize-settings-table-wrap" id="prizeSettingsBody">
+<div class="prize-settings-head">
+<div>檔位 / 秒數</div>
+<div>獎項名稱</div>
+<div>獎項金額 (純數字自動加「點」)</div>
+<div>獎項數量</div>
+<div>文字顏色</div>
+<div>閃電顏色</div>
+<div>即時效果預覽 (點擊切換)</div>
+</div>
+<div id="prizeSettingsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+<div class="prize-settings-footer">
+<span id="prizeTotalSummary">📊 目前設定總名額：60 位（匯出 Excel 中獎名單將自動依上述名稱、金額與數量產生）</span>
+<span style="opacity:0.85;">💡 提示：點擊右側預覽標籤可直接切換大螢幕查看文字與閃電配色</span>
 </div>
 </div>
 </div>
@@ -2239,9 +2568,13 @@ const btnRollback = document.getElementById('btnRollback');
 const btnToggleEnd = document.getElementById('btnToggleEnd');
 const btnExport = document.getElementById('btnExport');
 const btnClear = document.getElementById('btnClear');
-const btnResetAmounts = document.getElementById('btnResetAmounts');
-const btnToggleAmounts = document.getElementById('btnToggleAmounts');
-const amountEditorGrid = document.getElementById('amountEditorGrid');
+const btnJumpSettings = document.getElementById('btnJumpSettings');
+const btnResetConfigs = document.getElementById('btnResetConfigs');
+const btnTogglePrizeSettings = document.getElementById('btnTogglePrizeSettings');
+const prizeSettingsSection = document.getElementById('prizeSettingsSection');
+const prizeSettingsBody = document.getElementById('prizeSettingsBody');
+const prizeSettingsList = document.getElementById('prizeSettingsList');
+const prizeTotalSummary = document.getElementById('prizeTotalSummary');
 const amountSavedHint = document.getElementById('amountSavedHint');
 
 const prizeProgressBox = document.getElementById('prizeProgressBox');
@@ -2263,14 +2596,23 @@ document.getElementById('monD3')
 ];
 
 let isLockedByGrandPrize = false;
+let lastLockState = null;
 let amountHintTimer = null;
+let isPrizeSettingsCollapsed = false;
 
 function flashAmountSaved() {
 amountSavedHint.classList.add('show');
 if (amountHintTimer) clearTimeout(amountHintTimer);
 amountHintTimer = setTimeout(() => {
 amountSavedHint.classList.remove('show');
-}, 1400);
+}, 1600);
+}
+
+function updateTotalSummary() {
+if (!window.opener || window.opener.closed || typeof window.opener.getAllPrizeTiers !== 'function') return;
+const tiers = window.opener.getAllPrizeTiers();
+const sum = tiers.reduce((acc, t) => acc + (parseInt(t.total, 10) || 0), 0);
+prizeTotalSummary.innerText = '📊 目前設定總名額：' + sum + ' 位（匯出 Excel 中獎名單將自動依上述名稱、金額與數量產生）';
 }
 
 function buildPrizeDropdown(preserveKey) {
@@ -2281,7 +2623,8 @@ pSelect.innerHTML = '';
 tiers.forEach(t => {
 const opt = document.createElement('option');
 opt.value = t.key;
-opt.innerText = t.prizeName + ' (共 ' + t.total + ' 位)';
+const suffix = (t.key === 'grand20k') ? ' [加開]' : '';
+opt.innerText = t.prizeName + suffix + ' (共 ' + t.total + ' 位)';
 pSelect.appendChild(opt);
 });
 const customOpt = document.createElement('option');
@@ -2289,72 +2632,222 @@ customOpt.value = 'custom';
 customOpt.innerText = '✏️ 自訂獎項...';
 pSelect.appendChild(customOpt);
 pSelect.value = currentVal;
+highlightActiveTierRow();
 }
 
-function buildAmountEditor() {
+function highlightActiveTierRow() {
+const activeKey = pSelect.value;
+prizeSettingsList.querySelectorAll('.prize-setting-row').forEach(row => {
+if (row.dataset.tierKey === activeKey) {
+row.classList.add('active-tier-row');
+} else {
+row.classList.remove('active-tier-row');
+}
+});
+}
+
+function applyRowPreviewStyle(btn, tier) {
+btn.innerText = tier.prizeName || tier.name;
+if (tier.textRainbow) {
+btn.classList.add('rainbow-text-badge');
+btn.style.color = '#ffffff';
+} else {
+btn.classList.remove('rainbow-text-badge');
+btn.style.color = tier.textColor;
+}
+if (tier.boltRainbow) {
+btn.style.borderColor = '#ffffff';
+btn.style.boxShadow = '0 0 10px rgba(0, 243, 255, 0.55), inset 0 0 8px rgba(255, 0, 170, 0.35)';
+} else {
+btn.style.borderColor = tier.boltColor;
+btn.style.boxShadow = '0 0 10px ' + tier.boltColor + '66, inset 0 0 6px ' + tier.boltColor + '44';
+}
+}
+
+function buildPrizeSettingsEditor() {
 if (!window.opener || window.opener.closed || typeof window.opener.getAllPrizeTiers !== 'function') return;
 const tiers = window.opener.getAllPrizeTiers();
-amountEditorGrid.innerHTML = '';
+prizeSettingsList.innerHTML = '';
+
 tiers.forEach(t => {
-const item = document.createElement('div');
-item.className = 'amount-item';
+const row = document.createElement('div');
+row.className = 'prize-setting-row';
+row.dataset.tierKey = t.key;
 
-const lbl = document.createElement('span');
-lbl.className = 'amount-item-label';
-lbl.innerText = t.label;
+// 1. 原始檔位 & 轉動秒數標示
+const slotCell = document.createElement('div');
+slotCell.className = 'tier-slot-badge';
+slotCell.innerHTML =
+'<span class="tier-slot-name">' + t.slotLabel + '</span>' +
+'<span class="tier-spin-tag' + (t.isGrand ? ' grand-spin' : '') + '">' + t.spinHint + '</span>';
 
-const wrap = document.createElement('div');
-wrap.className = 'amount-input-wrap';
+// 2. 獎項名稱
+const nameInp = document.createElement('input');
+nameInp.type = 'text';
+nameInp.className = 'ps-input';
+nameInp.value = t.name;
+nameInp.placeholder = t.displayPrefix;
 
-const inp = document.createElement('input');
-inp.type = 'text';
-inp.inputMode = 'numeric';
-inp.className = 'amount-input';
-inp.value = t.amount;
-inp.dataset.tierKey = t.key;
-inp.placeholder = t.defaultAmount;
+// 3. 獎項金額
+const amtInp = document.createElement('input');
+amtInp.type = 'text';
+amtInp.className = 'ps-input';
+amtInp.value = t.amount;
+amtInp.placeholder = t.defaultAmount;
 
-inp.addEventListener('input', () => {
-if (isLockedByGrandPrize) return;
-const clean = inp.value.replace(/[^0-9]/g, '');
-if (inp.value !== clean) inp.value = clean;
-if (clean && window.opener && !window.opener.closed) {
-window.opener.updatePrizeAmount(t.key, clean);
+// 4. 獎項數量
+const qtyWrap = document.createElement('div');
+qtyWrap.className = 'ps-qty-wrap';
+const qtyInp = document.createElement('input');
+qtyInp.type = 'number';
+qtyInp.min = '0';
+qtyInp.max = '999';
+qtyInp.className = 'ps-qty-input';
+qtyInp.value = String(t.total);
+const qtyUnit = document.createElement('span');
+qtyUnit.className = 'ps-unit';
+qtyUnit.innerText = '位';
+qtyWrap.appendChild(qtyInp);
+qtyWrap.appendChild(qtyUnit);
+
+// 5. 文字顏色 + 彩虹切換
+const textColorWrap = document.createElement('div');
+textColorWrap.className = 'color-control-group';
+const textColorInp = document.createElement('input');
+textColorInp.type = 'color';
+textColorInp.className = 'ps-color-picker';
+textColorInp.value = t.textColor;
+textColorInp.title = '選擇獎項文字顏色';
+const textRainbowBtn = document.createElement('button');
+textRainbowBtn.type = 'button';
+textRainbowBtn.className = 'rainbow-pill-btn' + (t.textRainbow ? ' active' : '');
+textRainbowBtn.innerText = '🌈 彩虹';
+textRainbowBtn.title = '切換彩虹霓虹文字';
+textColorWrap.appendChild(textColorInp);
+textColorWrap.appendChild(textRainbowBtn);
+
+// 6. 閃電顏色 + 彩虹切換
+const boltColorWrap = document.createElement('div');
+boltColorWrap.className = 'color-control-group';
+const boltColorInp = document.createElement('input');
+boltColorInp.type = 'color';
+boltColorInp.className = 'ps-color-picker';
+boltColorInp.value = t.boltColor;
+boltColorInp.title = '選擇閃電與外框顏色';
+const boltRainbowBtn = document.createElement('button');
+boltRainbowBtn.type = 'button';
+boltRainbowBtn.className = 'rainbow-pill-btn' + (t.boltRainbow ? ' active' : '');
+boltRainbowBtn.innerText = '🌈 彩虹';
+boltRainbowBtn.title = '切換彩虹閃電特效';
+boltColorWrap.appendChild(boltColorInp);
+boltColorWrap.appendChild(boltRainbowBtn);
+
+// 7. 即時預覽按鈕 (點擊直接切換大螢幕到此獎項)
+const previewBtn = document.createElement('button');
+previewBtn.type = 'button';
+previewBtn.className = 'ps-preview-btn';
+previewBtn.title = '點擊立即切換並在大螢幕預覽此獎項配色';
+applyRowPreviewStyle(previewBtn, t);
+
+function commitPatch(patch) {
+if (isLockedByGrandPrize || !window.opener || window.opener.closed) return;
+window.opener.updatePrizeTierConfig(t.key, patch);
+const latest = window.opener.getTierConfig(t.key);
+if (latest) {
+applyRowPreviewStyle(previewBtn, latest);
+textRainbowBtn.classList.toggle('active', !!latest.textRainbow);
+boltRainbowBtn.classList.toggle('active', !!latest.boltRainbow);
+}
 buildPrizeDropdown(pSelect.value);
 if (pSelect.value === t.key) {
 syncPrizeToMain();
 }
 updatePrizeProgressDisplay(false);
+updateTotalSummary();
 flashAmountSaved();
 }
-});
 
-inp.addEventListener('blur', () => {
-if (!inp.value.trim() && window.opener && !window.opener.closed) {
+nameInp.addEventListener('input', () => {
+if (nameInp.value.trim()) {
+commitPatch({ name: nameInp.value.trim() });
+}
+});
+nameInp.addEventListener('blur', () => {
+if (!nameInp.value.trim() && window.opener && !window.opener.closed) {
 const latest = window.opener.getTierConfig(t.key);
-if (latest) inp.value = latest.amount;
+if (latest) nameInp.value = latest.name;
 }
 });
 
-const unit = document.createElement('span');
-unit.className = 'amount-unit';
-unit.innerText = '點';
-
-wrap.appendChild(inp);
-wrap.appendChild(unit);
-item.appendChild(lbl);
-item.appendChild(wrap);
-amountEditorGrid.appendChild(item);
+amtInp.addEventListener('input', () => {
+commitPatch({ amount: amtInp.value.trim() });
 });
-}
 
-btnResetAmounts.addEventListener('click', () => {
-if (isLockedByGrandPrize) return;
-if (confirm('確定要將所有獎項金額恢復為預設點數嗎？')) {
+qtyInp.addEventListener('input', () => {
+const val = parseInt(qtyInp.value, 10);
+if (!isNaN(val) && val >= 0) {
+commitPatch({ total: Math.min(999, val) });
+}
+});
+qtyInp.addEventListener('blur', () => {
+if (qtyInp.value === '' || isNaN(parseInt(qtyInp.value, 10)) || parseInt(qtyInp.value, 10) < 0) {
 if (window.opener && !window.opener.closed) {
-window.opener.resetPrizeAmounts();
+const latest = window.opener.getTierConfig(t.key);
+if (latest) qtyInp.value = String(latest.total);
+}
+}
+});
+
+textColorInp.addEventListener('input', () => {
+commitPatch({ textColor: textColorInp.value, textRainbow: false });
+});
+textRainbowBtn.addEventListener('click', () => {
+if (isLockedByGrandPrize || !window.opener || window.opener.closed) return;
+const latest = window.opener.getTierConfig(t.key);
+const nextVal = !(latest && latest.textRainbow);
+commitPatch({ textRainbow: nextVal });
+});
+
+boltColorInp.addEventListener('input', () => {
+commitPatch({ boltColor: boltColorInp.value, boltRainbow: false });
+});
+boltRainbowBtn.addEventListener('click', () => {
+if (isLockedByGrandPrize || !window.opener || window.opener.closed) return;
+const latest = window.opener.getTierConfig(t.key);
+const nextVal = !(latest && latest.boltRainbow);
+commitPatch({ boltRainbow: nextVal });
+});
+
+previewBtn.addEventListener('click', () => {
+if (isLockedByGrandPrize) return;
+pSelect.value = t.key;
+customRow.style.display = 'none';
+highlightActiveTierRow();
+syncPrizeToMain();
+updatePrizeProgressDisplay(false);
+});
+
+row.appendChild(slotCell);
+row.appendChild(nameInp);
+row.appendChild(amtInp);
+row.appendChild(qtyWrap);
+row.appendChild(textColorWrap);
+row.appendChild(boltColorWrap);
+row.appendChild(previewBtn);
+prizeSettingsList.appendChild(row);
+});
+
+highlightActiveTierRow();
+updateTotalSummary();
+}
+
+btnResetConfigs.addEventListener('click', () => {
+if (isLockedByGrandPrize) return;
+if (confirm('確定要將所有獎項的名稱、金額、數量與文字／閃電顏色恢復為預設值嗎？')) {
+if (window.opener && !window.opener.closed) {
+window.opener.resetPrizeConfigs();
 buildPrizeDropdown(pSelect.value);
-buildAmountEditor();
+buildPrizeSettingsEditor();
 syncPrizeToMain();
 updatePrizeProgressDisplay(false);
 flashAmountSaved();
@@ -2362,11 +2855,19 @@ flashAmountSaved();
 }
 });
 
-let isAmountGridCollapsed = false;
-btnToggleAmounts.addEventListener('click', () => {
-isAmountGridCollapsed = !isAmountGridCollapsed;
-amountEditorGrid.style.display = isAmountGridCollapsed ? 'none' : 'grid';
-btnToggleAmounts.innerText = isAmountGridCollapsed ? '展開 ▼' : '收合 ▲';
+btnTogglePrizeSettings.addEventListener('click', () => {
+isPrizeSettingsCollapsed = !isPrizeSettingsCollapsed;
+prizeSettingsBody.style.display = isPrizeSettingsCollapsed ? 'none' : 'flex';
+btnTogglePrizeSettings.innerText = isPrizeSettingsCollapsed ? '展開 ▼' : '收合 ▲';
+});
+
+btnJumpSettings.addEventListener('click', () => {
+if (isPrizeSettingsCollapsed) {
+isPrizeSettingsCollapsed = false;
+prizeSettingsBody.style.display = 'flex';
+btnTogglePrizeSettings.innerText = '收合 ▲';
+}
+prizeSettingsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 function getSelectedPrizeInfo() {
@@ -2406,7 +2907,7 @@ progressCountBadge.innerText = prog.total !== null
 : ('第 ' + prog.nextIndex + ' 位');
 } else if (prog.isFull) {
 prizeProgressBox.classList.add('is-full');
-progressSlotText.innerText = '✅ ' + prog.prefix + ' 已抽完 (' + prog.lastLabel + ')';
+progressSlotText.innerText = '✅ ' + prog.prefix + ' 已抽完 (' + (prog.lastLabel || '0位') + ')';
 progressCountBadge.innerText = '已抽 ' + prog.drawnCount + ' / ' + prog.total + ' 位';
 } else {
 progressSlotText.innerText = '📌 即將抽出：' + prog.nextLabel;
@@ -2442,6 +2943,7 @@ if (isLockedByGrandPrize) return;
 const isC = pSelect.value === 'custom';
 customRow.style.display = isC ? 'grid' : 'none';
 if (isC) customName.focus();
+highlightActiveTierRow();
 syncPrizeToMain();
 updatePrizeProgressDisplay(false);
 });
@@ -2501,6 +3003,7 @@ btnRollback.addEventListener('click', doRollback);
 
 window.addEventListener('keydown', (e) => {
 const active = document.activeElement;
+const inPrizeSettings = !!(active && active.closest && active.closest('#prizeSettingsSection'));
 const isTypingText = active && (
 (active.tagName === 'INPUT' && (active.type === 'text' || active.type === 'number')) ||
 active.tagName === 'TEXTAREA'
@@ -2513,18 +3016,18 @@ return;
 }
 
 if (e.key === 'Enter') {
-if (active && active.classList.contains('amount-input')) {
-active.blur();
+if (inPrizeSettings) {
+if (active && typeof active.blur === 'function') active.blur();
 return;
 }
 e.preventDefault();
 doPublish();
 } else if (e.code === 'Space') {
 const isTyping = active && (
+inPrizeSettings ||
 active === serialIn ||
 active === customName ||
-active === customAmt ||
-active.classList.contains('amount-input')
+active === customAmt
 );
 if (!isTyping) {
 e.preventDefault();
@@ -2562,15 +3065,18 @@ if (!st) return;
 const lockControls = st.isGrandPrizePaused || st.isDrawingInProgress;
 isLockedByGrandPrize = lockControls;
 
+if (lastLockState !== lockControls) {
+lastLockState = lockControls;
 pSelect.disabled = lockControls;
 customName.disabled = lockControls;
 customAmt.disabled = lockControls;
 serialIn.disabled = lockControls;
 numIn.disabled = lockControls;
 btnPublish.disabled = lockControls;
+btnResetConfigs.disabled = lockControls;
+prizeSettingsList.querySelectorAll('input, button').forEach(el => { el.disabled = lockControls; });
+}
 btnRollback.disabled = st.isDrawingInProgress;
-btnResetAmounts.disabled = lockControls;
-amountEditorGrid.querySelectorAll('input').forEach(inp => { inp.disabled = lockControls; });
 
 updatePrizeProgressDisplay(st.isDrawingInProgress);
 
@@ -2587,6 +3093,7 @@ topStatusBadge.innerText = '⚡ 雙螢幕即時同步中';
 if (st.isEndMode) {
 monStateLabel.innerText = '🏁 圓滿結束畫面顯示中';
 monStateLabel.style.color = '#fbe39d';
+monPrizeTitle.classList.remove('rainbow-preview-text');
 monPrizeTitle.innerText = st.endTitle || '摸彩圓滿落幕';
 monPrizeTitle.style.color = '#fbe39d';
 monPrizeTitle.style.borderColor = '#fbe39d';
@@ -2604,8 +3111,14 @@ monStateLabel.style.color = '#00ff88';
 }
 
 monPrizeTitle.innerText = st.currentPrize;
+if (st.prizeTextRainbow) {
+monPrizeTitle.classList.add('rainbow-preview-text');
+monPrizeTitle.style.color = '#ffffff';
+} else {
+monPrizeTitle.classList.remove('rainbow-preview-text');
 monPrizeTitle.style.color = st.prizeColor || '#00f3ff';
-monPrizeTitle.style.borderColor = st.prizeColor || '#00f3ff';
+}
+monPrizeTitle.style.borderColor = st.prizeBorderColor || st.prizeColor || '#00f3ff';
 monWinnerSub.innerText = st.winnerSubtitle;
 }
 
@@ -2634,7 +3147,7 @@ monHistoryList.innerHTML = '尚無紀錄';
 }
 
 buildPrizeDropdown(window.opener && !window.opener.closed ? (window.opener.currentActiveTierKey || 'sixth') : 'sixth');
-buildAmountEditor();
+buildPrizeSettingsEditor();
 setInterval(updateLiveMonitor, 60);
 updateLiveMonitor();
 <\/script>
@@ -2671,10 +3184,36 @@ const baseTheme = (tier && prizeColorThemes[tier.themeKey])
 ? prizeColorThemes[tier.themeKey]
 : (prizeColorThemes[prizeTitle] || prizeColorThemes['default']);
 
-currentPrizeTheme = {
+let resolvedTheme = {
 ...baseTheme,
 amount: customAmt || (tier ? tier.amount : baseTheme.amount)
 };
+
+if (tier) {
+const textCustomized = (tier.textRainbow !== tier.defaultTextRainbow) || (!tier.textRainbow && tier.textColor !== tier.defaultTextColor);
+if (tier.textRainbow) {
+resolvedTheme.textColor = 'rainbow';
+} else if (textCustomized || baseTheme.textColor === 'rainbow') {
+resolvedTheme.textColor = tier.textColor;
+}
+
+const boltCustomized = (tier.boltRainbow !== tier.defaultBoltRainbow) || (!tier.boltRainbow && tier.boltColor !== tier.defaultBoltColor);
+if (tier.boltRainbow) {
+resolvedTheme.type = 'rainbow';
+resolvedTheme.boxBg = 'linear-gradient(135deg, rgba(60, 0, 45, 0.95), rgba(45, 10, 0, 0.95))';
+resolvedTheme.boxBorder = 'rgba(255, 255, 255, 0.85)';
+resolvedTheme.boxGlow = 'rgba(0, 255, 255, 0.55)';
+} else if (boltCustomized || baseTheme.type === 'rainbow') {
+resolvedTheme.type = 'solid';
+resolvedTheme.plasma = tier.boltColor;
+resolvedTheme.corona = darkenHex(tier.boltColor, 0.52);
+resolvedTheme.boxBg = hexToDarkBgRgba(tier.boltColor, 0.92);
+resolvedTheme.boxBorder = hexToRgba(tier.boltColor, 0.72);
+resolvedTheme.boxGlow = hexToRgba(tier.boltColor, 0.45);
+}
+}
+
+currentPrizeTheme = resolvedTheme;
 
 if (currentPrizeTheme.textColor === 'rainbow') {
 pTitleElem.classList.add('rainbow-text');
@@ -2709,7 +3248,11 @@ if (isEndMode) toggleEndScreen();
 
 applyPrizeChangeFromRemote(prize, amount, tierKey);
 
-const isGrandPrize = (prize.indexOf('頭獎') !== -1 || tierKey === 'grand80k' || tierKey === 'grand20k');
+const resolvedTier = resolveTierFromRecord(prize, amount, tierKey);
+const isGrandPrize = resolvedTier
+? !!resolvedTier.isGrand
+: (prize.indexOf('頭獎') !== -1);
+
 const winnerEl = document.getElementById('currentWinnerText');
 if (winnerEl) {
 winnerEl.innerText = isGrandPrize ? '🔥 頭獎震撼誕生！全場屏息以待...' : '摸彩開獎中，得主即將揭曉...';
@@ -2720,8 +3263,9 @@ winnerEl.classList.remove('tension-pulse');
 }
 }
 
-const resolvedTier = resolveTierFromRecord(prize, amount, tierKey);
-const cleanAmt = amount || (resolvedTier ? resolvedTier.amount : currentPrizeTheme.amount) || '1000';
+const cleanAmt = (amount !== undefined && amount !== '')
+? amount
+: ((resolvedTier ? resolvedTier.amount : currentPrizeTheme.amount) || '1000');
 
 const rec = {
 id: Date.now(),
@@ -3690,133 +4234,156 @@ const tGrand20 = getTierConfig('grand20k');
 
 const pools = {
 grand80k: [],
-second30k: [],
-third10k: [],
-fourth5k: [],
-fifth2k: [],
-sixth1k: [],
-grand20k: []
+second: [],
+third: [],
+fourth: [],
+fifth: [],
+sixth: [],
+grand20k: [],
+custom: []
 };
 
 chronological.forEach(item => {
 const tier = resolveTierFromRecord(item.prize, item.amount, item.tierKey);
-if (tier) {
-if (tier.key === 'grand80k') {
-if (pools.grand80k.length < 1) pools.grand80k.push(item);
-else pools.grand20k.push(item);
-} else if (tier.key === 'grand20k') {
+if (tier && pools[tier.key]) {
+if (tier.key === 'grand80k' && pools.grand80k.length >= tGrand80.total && tGrand20.total > 0 && pools.grand20k.length < tGrand20.total) {
 pools.grand20k.push(item);
-} else if (tier.key === 'second') {
-pools.second30k.push(item);
-} else if (tier.key === 'third') {
-pools.third10k.push(item);
-} else if (tier.key === 'fourth') {
-pools.fourth5k.push(item);
-} else if (tier.key === 'fifth') {
-pools.fifth2k.push(item);
-} else if (tier.key === 'sixth') {
-pools.sixth1k.push(item);
+} else {
+pools[tier.key].push(item);
 }
 } else {
-pools.grand20k.push(item);
+pools.custom.push(item);
 }
 });
 
-// 第一工作頁《領取表1.xls》Part 1（編號 1 ~ 28，列高 27.95）
-const sheet1Part1 = [
-{ no: '1', label: '頭獎*1', content: `${tGrand80.amount}點`, noStyle: 'T1_NoMid', prizeStyle: 'T1_Prize1', cellStyle: 'T1_CellMid', fitCellStyle: 'T1_FitMid', endStyle: 'T1_EndMid', winner: pools.grand80k[0] }
+// 依最新設定的「獎項名稱／金額／數量」動態產生第一工作頁所有列
+const allSheet1Rows = [];
+let seqNo = 1;
+
+function getSheet1PrizeStyle(tierKey, posFlag) {
+// posFlag: 'Mid' | 'Bot' | 'TopNone'
+if (tierKey === 'grand80k') return 'T1_Prize1';
+if (tierKey === 'second') return 'T1_Prize2';
+if (tierKey === 'third') return 'T1_Prize3';
+if (tierKey === 'fourth') return 'T1_Prize4';
+if (tierKey === 'fifth') {
+if (posFlag === 'Bot') return 'T1_Prize5Bot';
+if (posFlag === 'TopNone') return 'T1_Prize5TopNone';
+return 'T1_Prize5';
+}
+if (posFlag === 'Bot') return 'T1_CellBot';
+if (posFlag === 'TopNone') return 'T1_CellTopNone';
+return 'T1_CellMid';
+}
+
+const mainOrder = [
+{ tier: tGrand80, key: 'grand80k', defaultName: '頭獎', excelDefault: '頭獎', singleStar: true },
+{ tier: tSecond, key: 'second', defaultName: '二獎', excelDefault: '貳獎', singleStar: false },
+{ tier: tThird, key: 'third', defaultName: '三獎', excelDefault: '叁獎', singleStar: false },
+{ tier: tFourth, key: 'fourth', defaultName: '四獎', excelDefault: '四獎', singleStar: false },
+{ tier: tFifth, key: 'fifth', defaultName: '五獎', excelDefault: '五獎', singleStar: false },
+{ tier: tSixth, key: 'sixth', defaultName: '六獎', excelDefault: '六獎', singleStar: false }
 ];
-for (let i = 1; i <= 2; i++) {
-sheet1Part1.push({ no: String(1 + i), label: `貳獎-${i}`, content: `${tSecond.amount}點`, noStyle: 'T1_NoMid', prizeStyle: 'T1_Prize2', cellStyle: 'T1_CellMid', fitCellStyle: 'T1_FitMid', endStyle: 'T1_EndMid', winner: pools.second30k[i - 1] });
+
+mainOrder.forEach(cfg => {
+const tier = cfg.tier;
+const winners = pools[cfg.key];
+const rowCount = Math.max(tier.total, winners.length);
+const baseLabel = (tier.name === cfg.defaultName) ? cfg.excelDefault : tier.name;
+for (let i = 1; i <= rowCount; i++) {
+const label = (cfg.singleStar && rowCount === 1) ? `${baseLabel}*1` : `${baseLabel}-${i}`;
+allSheet1Rows.push({
+no: String(seqNo++),
+tierKey: cfg.key,
+label,
+content: tier.pointsLabel || '',
+winner: winners[i - 1] || null
+});
 }
-for (let i = 1; i <= 5; i++) {
-sheet1Part1.push({ no: String(3 + i), label: `叁獎-${i}`, content: `${tThird.amount}點`, noStyle: 'T1_NoMid', prizeStyle: 'T1_Prize3', cellStyle: 'T1_CellMid', fitCellStyle: 'T1_FitMid', endStyle: 'T1_EndMid', winner: pools.third10k[i - 1] });
-}
-for (let i = 1; i <= 10; i++) {
-sheet1Part1.push({ no: String(8 + i), label: `四獎-${i}`, content: `${tFourth.amount}點`, noStyle: 'T1_NoMid', prizeStyle: 'T1_Prize4', cellStyle: 'T1_CellMid', fitCellStyle: 'T1_FitMid', endStyle: 'T1_EndMid', winner: pools.fourth5k[i - 1] });
-}
-for (let i = 1; i <= 10; i++) {
-const isPage1Last = (i === 10);
-sheet1Part1.push({
-no: String(18 + i),
-label: `五獎-${i}`,
-content: `${tFifth.amount}點`,
-noStyle: isPage1Last ? 'T1_NoBot' : 'T1_NoMid',
-prizeStyle: isPage1Last ? 'T1_Prize5Bot' : 'T1_Prize5',
-cellStyle: isPage1Last ? 'T1_CellBot' : 'T1_CellMid',
-fitCellStyle: isPage1Last ? 'T1_FitBot' : 'T1_FitMid',
-endStyle: isPage1Last ? 'T1_EndBot' : 'T1_EndMid',
-winner: pools.fifth2k[i - 1]
+});
+
+// 加開頭獎（保留原 1, 2, ... 獨立編號風格）
+const g20Count = Math.max(tGrand20.total, pools.grand20k.length);
+for (let i = 1; i <= g20Count; i++) {
+allSheet1Rows.push({
+no: String(i),
+tierKey: 'grand20k',
+label: tGrand20.name,
+content: tGrand20.pointsLabel || '',
+winner: pools.grand20k[i - 1] || null
 });
 }
 
-// 第一工作頁《領取表1.xls》Part 2（編號 29 ~ 58 + 加開頭獎 1~2，列高 26.1）
-const sheet1Part2 = [];
-for (let i = 11; i <= 20; i++) {
-const isFirstRowAfterHeader = (i === 11);
-sheet1Part2.push({
-no: String(18 + i),
-label: `五獎-${i}`,
-content: `${tFifth.amount}點`,
-noStyle: isFirstRowAfterHeader ? 'T1_NoTopNone' : 'T1_NoMid',
-prizeStyle: isFirstRowAfterHeader ? 'T1_Prize5TopNone' : 'T1_Prize5',
-cellStyle: isFirstRowAfterHeader ? 'T1_CellTopNone' : 'T1_CellMid',
-fitCellStyle: isFirstRowAfterHeader ? 'T1_FitTopNone' : 'T1_FitMid',
-endStyle: isFirstRowAfterHeader ? 'T1_EndTopNone' : 'T1_EndMid',
-winner: pools.fifth2k[i - 1]
+// 若有「自訂獎項...」開出的中獎人，一併附加在表格末端不遺漏
+pools.custom.forEach((w, idx) => {
+allSheet1Rows.push({
+no: String(idx + 1),
+tierKey: 'custom',
+label: w.prize || '自訂獎項',
+content: formatPrizeAmountDisplay(w.amount),
+winner: w
 });
-}
-for (let i = 1; i <= 20; i++) {
-sheet1Part2.push({
-no: String(38 + i),
-label: `六獎-${i}`,
-content: `${tSixth.amount}點`,
-noStyle: 'T1_NoMid',
-prizeStyle: 'T1_CellMid',
-cellStyle: 'T1_CellMid',
-fitCellStyle: 'T1_FitMid',
-endStyle: 'T1_EndMid',
-winner: pools.sixth1k[i - 1]
-});
-}
-sheet1Part2.push({
-no: '1',
-label: '頭獎',
-content: `${tGrand20.amount}點`,
-noStyle: 'T1_NoMid',
-prizeStyle: 'T1_CellMid',
-cellStyle: 'T1_CellMid',
-fitCellStyle: 'T1_FitMid',
-endStyle: 'T1_EndMid',
-winner: pools.grand20k[0]
-});
-sheet1Part2.push({
-no: '2',
-label: '頭獎',
-content: `${tGrand20.amount}點`,
-noStyle: 'T1_NoBot',
-prizeStyle: 'T1_CellBot',
-cellStyle: 'T1_CellBot',
-fitCellStyle: 'T1_FitBot',
-endStyle: 'T1_EndBot',
-winner: pools.grand20k[1]
 });
 
-function getTierMeta(prizeStr, ptsVal) {
-if (prizeStr.indexOf('頭獎') !== -1) return { rank: 1, shortName: '頭獎', points: ptsVal || parseInt(tGrand80.amount, 10) || 80000, style: 'S2_Prize1' };
-if (prizeStr.indexOf('二獎') !== -1 || prizeStr.indexOf('貳獎') !== -1) return { rank: 2, shortName: '二獎', points: ptsVal || parseInt(tSecond.amount, 10) || 30000, style: 'S2_Prize2' };
-if (prizeStr.indexOf('三獎') !== -1 || prizeStr.indexOf('叁獎') !== -1) return { rank: 3, shortName: '三獎', points: ptsVal || parseInt(tThird.amount, 10) || 10000, style: 'S2_Prize3' };
-if (prizeStr.indexOf('四獎') !== -1) return { rank: 4, shortName: '四獎', points: ptsVal || parseInt(tFourth.amount, 10) || 5000, style: 'S2_Prize4' };
-if (prizeStr.indexOf('五獎') !== -1) return { rank: 5, shortName: '五獎', points: ptsVal || parseInt(tFifth.amount, 10) || 2000, style: 'S2_Prize5' };
-if (prizeStr.indexOf('六獎') !== -1) return { rank: 6, shortName: '六獎', points: ptsVal || parseInt(tSixth.amount, 10) || 1000, style: 'S2_Prize6' };
-return { rank: 7, shortName: prizeStr, points: ptsVal || 0, style: 'S2_Prize6' };
+// 依《領取表1.xls》規格分頁：第 1 頁最多 28 列（列高 27.95），後續每頁最多 32 列（列高 26.1）
+const sheet1Pages = [];
+if (allSheet1Rows.length <= 28) {
+sheet1Pages.push({ rows: allSheet1Rows, rowHeight: '27.95', isFirstPage: true });
+} else {
+sheet1Pages.push({ rows: allSheet1Rows.slice(0, 28), rowHeight: '27.95', isFirstPage: true });
+let offset = 28;
+while (offset < allSheet1Rows.length) {
+sheet1Pages.push({ rows: allSheet1Rows.slice(offset, offset + 32), rowHeight: '26.1', isFirstPage: false });
+offset += 32;
+}
+}
+
+sheet1Pages.forEach(page => {
+const len = page.rows.length;
+page.rows.forEach((r, idx) => {
+const isFirstAfterHeader = (!page.isFirstPage && idx === 0);
+const isLastInPage = (idx === len - 1);
+const posFlag = isLastInPage ? 'Bot' : (isFirstAfterHeader ? 'TopNone' : 'Mid');
+r.noStyle = isLastInPage ? 'T1_NoBot' : (isFirstAfterHeader ? 'T1_NoTopNone' : 'T1_NoMid');
+r.prizeStyle = getSheet1PrizeStyle(r.tierKey, posFlag);
+r.cellStyle = isLastInPage ? 'T1_CellBot' : (isFirstAfterHeader ? 'T1_CellTopNone' : 'T1_CellMid');
+r.fitCellStyle = isLastInPage ? 'T1_FitBot' : (isFirstAfterHeader ? 'T1_FitTopNone' : 'T1_FitMid');
+r.endStyle = isLastInPage ? 'T1_EndBot' : (isFirstAfterHeader ? 'T1_EndTopNone' : 'T1_EndMid');
+});
+});
+
+function getSheet2StyleByKey(tierKey) {
+const map = {
+grand80k: 'S2_Prize1',
+grand20k: 'S2_Prize1',
+second: 'S2_Prize2',
+third: 'S2_Prize3',
+fourth: 'S2_Prize4',
+fifth: 'S2_Prize5',
+sixth: 'S2_Prize6'
+};
+return map[tierKey] || 'S2_Prize6';
+}
+
+function getTierMeta(item, ptsVal) {
+const tier = resolveTierFromRecord(item.prize, item.amount, item.tierKey);
+if (tier) {
+const tierPts = parseInt(String(tier.amount || '0').replace(/[^0-9]/g, ''), 10) || 0;
+return {
+rank: tier.rank || 7,
+shortName: tier.name,
+points: ptsVal || tierPts,
+style: getSheet2StyleByKey(tier.key)
+};
+}
+return { rank: 7, shortName: item.prize || '自訂獎項', points: ptsVal || 0, style: 'S2_Prize6' };
 }
 
 const memberGroups = {};
 chronological.forEach(item => {
 const num = item.number;
-const pts = parseInt(String(item.amount || '0').replace(/[^0-9]/g, '')) || 0;
-const meta = getTierMeta(item.prize || '', pts);
+const pts = parseInt(String(item.amount || '0').replace(/[^0-9]/g, ''), 10) || 0;
+const meta = getTierMeta(item, pts);
 if (!memberGroups[num]) {
 memberGroups[num] = {
 number: num,
@@ -3838,17 +4405,18 @@ return g;
 }).sort((a, b) => a.bestRank - b.bestRank || b.totalPoints - a.totalPoints || a.number.localeCompare(b.number));
 
 const remainingTemplateRows = [];
-const remCounts = [
-{ shortName: '頭獎', points: parseInt(tGrand80.amount, 10) || 80000, style: 'S2_Prize1', count: Math.max(0, 1 - pools.grand80k.length) },
-{ shortName: '二獎', points: parseInt(tSecond.amount, 10) || 30000, style: 'S2_Prize2', count: Math.max(0, 2 - pools.second30k.length) },
-{ shortName: '三獎', points: parseInt(tThird.amount, 10) || 10000, style: 'S2_Prize3', count: Math.max(0, 5 - pools.third10k.length) },
-{ shortName: '四獎', points: parseInt(tFourth.amount, 10) || 5000, style: 'S2_Prize4', count: Math.max(0, 10 - pools.fourth5k.length) },
-{ shortName: '五獎', points: parseInt(tFifth.amount, 10) || 2000, style: 'S2_Prize5', count: Math.max(0, 20 - pools.fifth2k.length) },
-{ shortName: '六獎', points: parseInt(tSixth.amount, 10) || 1000, style: 'S2_Prize6', count: Math.max(0, 20 - pools.sixth1k.length) }
-];
-remCounts.forEach(tier => {
-for (let i = 0; i < tier.count; i++) {
-remainingTemplateRows.push(tier);
+const remTiers = [tGrand80, tSecond, tThird, tFourth, tFifth, tSixth, tGrand20];
+remTiers.forEach(tier => {
+const drawnCnt = (pools[tier.key] || []).length;
+const remCnt = Math.max(0, tier.total - drawnCnt);
+const ptsNum = parseInt(String(tier.amount || '0').replace(/[^0-9]/g, ''), 10) || 0;
+const style = getSheet2StyleByKey(tier.key);
+for (let i = 0; i < remCnt; i++) {
+remainingTemplateRows.push({
+shortName: tier.name,
+points: ptsNum,
+style
+});
 }
 });
 
@@ -4264,7 +4832,7 @@ ${memberNameCell}
 </Row>\n`;
 }
 
-// 📑 第一工作頁：嚴格鎖定《領取表1.xls》原始欄寬 (38.25 / 67.5 / 84) 與列高 (27.95 / 27 / 26.1)，並設定 1 頁寬 × 2 頁高 + 第 31 列分頁符
+// 📑 第一工作頁：嚴格鎖定《領取表1.xls》原始欄寬 (38.25 / 67.5 / 84) 與列高，並依實際獎項總數量自動套用分頁符
 xml += ` <Worksheet ss:Name="大摸彩登記表">
 <Table ss:DefaultRowHeight="16.5">
 <Column ss:AutoFitWidth="0" ss:Width="38.25"/>
@@ -4275,11 +4843,23 @@ xml += ` <Worksheet ss:Name="大摸彩登記表">
 <Cell ss:MergeAcross="8" ss:StyleID="T1_Title"><Data ss:Type="String">千弈娛樂城 大摸彩登記表 年 月 日</Data></Cell>
 </Row>
 `;
-xml += renderSheet1Header('27.95');
-sheet1Part1.forEach(r => { xml += renderSheet1Row(r, '27.95'); });
+
+let currentXmlRowCount = 1; // 標題列佔第 1 列
+const pageBreakRows = [];
+
+sheet1Pages.forEach((page, pIdx) => {
+if (pIdx > 0) {
 xml += `<Row ss:AutoFitHeight="0" ss:Height="27"><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/><Cell ss:StyleID="T1_BlankSpacer"/></Row>\n`;
-xml += renderSheet1Header('26.1');
-sheet1Part2.forEach(r => { xml += renderSheet1Row(r, '26.1'); });
+currentXmlRowCount += 1;
+pageBreakRows.push(currentXmlRowCount);
+}
+xml += renderSheet1Header(page.rowHeight);
+currentXmlRowCount += 1;
+page.rows.forEach(r => {
+xml += renderSheet1Row(r, page.rowHeight);
+currentXmlRowCount += 1;
+});
+});
 
 xml += ` </Table>
 <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
@@ -4292,24 +4872,28 @@ xml += ` </Table>
 <FitToPage/>
 <Print>
 <FitWidth>1</FitWidth>
-<FitHeight>2</FitHeight>
+<FitHeight>${sheet1Pages.length}</FitHeight>
 <ValidPrinterInfo/>
 <PaperSizeIndex>9</PaperSizeIndex>
 <HorizontalResolution>600</HorizontalResolution>
 <VerticalResolution>600</VerticalResolution>
 </Print>
 </WorksheetOptions>
-<PageBreaks xmlns="urn:schemas-microsoft-com:office:excel">
-<RowBreaks>
-<RowBreak>
-<Row>31</Row>
-</RowBreak>
-</RowBreaks>
-</PageBreaks>
-</Worksheet>
 `;
 
-// 📑 第二工作頁：獎項 / 點數 / 會編（維持原樣）
+if (pageBreakRows.length > 0) {
+xml += `<PageBreaks xmlns="urn:schemas-microsoft-com:office:excel">
+<RowBreaks>
+${pageBreakRows.map(rIdx => `<RowBreak>\n<Row>${rIdx}</Row>\n</RowBreak>`).join('\n')}
+</RowBreaks>
+</PageBreaks>
+`;
+}
+
+xml += `</Worksheet>
+`;
+
+// 📑 第二工作頁：獎項 / 點數 / 會編（同步套用最新獎項名稱、點數與數量）
 xml += ` <Worksheet ss:Name="點數發放彙總表">
 <Table ss:DefaultRowHeight="22">
 <Column ss:Width="85"/>
